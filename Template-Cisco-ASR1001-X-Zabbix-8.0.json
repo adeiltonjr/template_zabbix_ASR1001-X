@@ -1,0 +1,2044 @@
+{
+  "zabbix_export": {
+    "version": "8.0",
+    "template_groups": [
+      {
+        "uuid": "79784c9af39056fa8963868f18453a37",
+        "name": "Templates/Network devices"
+      }
+    ],
+    "templates": [
+      {
+        "uuid": "2f3cca9e5ec85f76be0018df15f1a94a",
+        "template": "Cisco ASR1001-X BRAS - AJ Network",
+        "name": "Cisco ASR1001-X BRAS - AJ Network",
+        "description": "AJ Network | ASR1001-X / IOS XE 16.9.8. SNMP e ICMP; PPPoE, CGNAT, interfaces, óptica e hardware. Configure índices CPU/QFP/pool antes de associar. VLANs observadas por NAS-port, sem QinQ homologado. Consulte README e docs/INSTALACAO.md. Não modifica AAA, RADIUS ou roteamento. Copyright 2026 AJ Network. SPDX-License-Identifier: GPL-3.0-only.",
+        "groups": [
+          {
+            "name": "Templates/Network devices"
+          }
+        ],
+        "items": [
+          {
+            "uuid": "ba189fd5456c5636932b7fb6b0669809",
+            "name": "CPU IOS: utilização 1 minuto",
+            "type": "SNMP_AGENT",
+            "snmp_oid": "get[1.3.6.1.4.1.9.9.109.1.1.1.1.7.{$ASR.CPU.INDEX}]",
+            "key": "asr.cpu.util",
+            "history": "7d",
+            "trends": "90d",
+            "units": "%",
+            "tags": [
+              {
+                "tag": "component",
+                "value": "cpu"
+              }
+            ],
+            "triggers": [
+              {
+                "uuid": "89a6218236a759438bd192774c567972",
+                "expression": "min(/Cisco ASR1001-X BRAS - AJ Network/asr.cpu.util,5m)>{$ASR.CPU.WARN}",
+                "name": "Cisco: CPU elevada",
+                "priority": "WARNING"
+              }
+            ]
+          },
+          {
+            "uuid": "ce4a5c348f525295bb69c457df6b82ac",
+            "name": "Memória IOS Processor: livre",
+            "type": "SNMP_AGENT",
+            "snmp_oid": "get[1.3.6.1.4.1.9.9.48.1.1.1.6.1]",
+            "key": "asr.memory.free",
+            "history": "7d",
+            "trends": "90d",
+            "units": "B",
+            "tags": [
+              {
+                "tag": "component",
+                "value": "memory"
+              }
+            ]
+          },
+          {
+            "uuid": "873d156ee381563ea96392fc4a017bf7",
+            "name": "Memória IOS Processor: usada",
+            "type": "SNMP_AGENT",
+            "snmp_oid": "get[1.3.6.1.4.1.9.9.48.1.1.1.5.1]",
+            "key": "asr.memory.used",
+            "history": "7d",
+            "trends": "90d",
+            "units": "B",
+            "tags": [
+              {
+                "tag": "component",
+                "value": "memory"
+              }
+            ]
+          },
+          {
+            "uuid": "48760ac753625dd997f89f5b9f16421a",
+            "name": "Memória IOS Processor: utilização",
+            "type": "CALCULATED",
+            "key": "asr.memory.util",
+            "history": "7d",
+            "value_type": "FLOAT",
+            "trends": "90d",
+            "units": "%",
+            "params": "100*last(//asr.memory.used)/(last(//asr.memory.used)+last(//asr.memory.free))",
+            "tags": [
+              {
+                "tag": "component",
+                "value": "memory"
+              }
+            ],
+            "triggers": [
+              {
+                "uuid": "66f87fa2da815d1daffd28ad1bced5b9",
+                "expression": "min(/Cisco ASR1001-X BRAS - AJ Network/asr.memory.util,5m)>{$ASR.MEMORY.WARN}",
+                "name": "Cisco: Memória elevada",
+                "priority": "WARNING"
+              }
+            ]
+          },
+          {
+            "uuid": "ab2553e5bf905a9db8a9d0ce7c7f3a6d",
+            "name": "CGNAT: bindings de endereço",
+            "type": "SNMP_AGENT",
+            "snmp_oid": "get[1.3.6.1.2.1.123.1.5.0]",
+            "key": "asr.nat.address.bindings",
+            "history": "7d",
+            "trends": "90d",
+            "description": "NAT-MIB natAddrBindNumberOfEntries. Não é quantidade de clientes nem de IPs públicos exclusivos.",
+            "tags": [
+              {
+                "tag": "component",
+                "value": "nat"
+              }
+            ]
+          },
+          {
+            "uuid": "f254056db28b5500923cb03acb5b7550",
+            "name": "CGNAT: bindings de endereço/porta",
+            "type": "SNMP_AGENT",
+            "snmp_oid": "get[1.3.6.1.2.1.123.1.7.0]",
+            "key": "asr.nat.port.bindings",
+            "history": "7d",
+            "trends": "90d",
+            "description": "NAT-MIB natAddrPortBindNumberOfEntries; não representa sessões PPPoE.",
+            "tags": [
+              {
+                "tag": "component",
+                "value": "nat"
+              }
+            ]
+          },
+          {
+            "uuid": "4e447ba0a9915a319cbd7ff8f55cbafe",
+            "name": "CGNAT: erros de recursos por segundo",
+            "type": "SNMP_AGENT",
+            "snmp_oid": "get[1.3.6.1.2.1.123.1.12.1.1.2.0]",
+            "key": "asr.nat.resource.errors",
+            "history": "7d",
+            "value_type": "FLOAT",
+            "trends": "90d",
+            "units": "pps",
+            "preprocessing": [
+              {
+                "type": "CHANGE_PER_SECOND"
+              }
+            ],
+            "tags": [
+              {
+                "tag": "component",
+                "value": "nat"
+              }
+            ]
+          },
+          {
+            "uuid": "ffaa42b2bc1551ff8aa23ae305fc654e",
+            "name": "CGNAT: pacotes traduzidos por segundo",
+            "type": "SNMP_AGENT",
+            "snmp_oid": "get[1.3.6.1.2.1.123.1.12.1.1.1.0]",
+            "key": "asr.nat.translations.rate",
+            "history": "7d",
+            "value_type": "FLOAT",
+            "trends": "90d",
+            "units": "pps",
+            "preprocessing": [
+              {
+                "type": "CHANGE_PER_SECOND"
+              }
+            ],
+            "tags": [
+              {
+                "tag": "component",
+                "value": "nat"
+              }
+            ]
+          },
+          {
+            "uuid": "5c6538e31b4b5542ad60f62f2810d35d",
+            "name": "Pool IPv4 CGNAT: endereços livres",
+            "type": "SNMP_AGENT",
+            "snmp_oid": "get[1.3.6.1.4.1.9.9.326.1.1.2.1.5.{$ASR.POOL.INDEX}]",
+            "key": "asr.pool.ipv4.free",
+            "history": "7d",
+            "trends": "90d",
+            "tags": [
+              {
+                "tag": "component",
+                "value": "pool"
+              }
+            ],
+            "triggers": [
+              {
+                "uuid": "8256714e8bf85164996173b643c72ec8",
+                "expression": "max(/Cisco ASR1001-X BRAS - AJ Network/asr.pool.ipv4.free,5m)<{$ASR.POOL.FREE.MIN}",
+                "name": "Cisco: pool IPv4 CGNAT próximo de esgotar",
+                "priority": "HIGH"
+              }
+            ]
+          },
+          {
+            "uuid": "2dd70d08d26855df9cb48ec466583aad",
+            "name": "Pool IPv4 CGNAT: endereços em uso",
+            "type": "SNMP_AGENT",
+            "snmp_oid": "get[1.3.6.1.4.1.9.9.326.1.1.2.1.6.{$ASR.POOL.INDEX}]",
+            "key": "asr.pool.ipv4.used",
+            "history": "7d",
+            "trends": "90d",
+            "tags": [
+              {
+                "tag": "component",
+                "value": "pool"
+              }
+            ]
+          },
+          {
+            "uuid": "76d174a8784e519aa5ecf1d914bde0e5",
+            "name": "PPPoE: sessões ativas",
+            "type": "SNMP_AGENT",
+            "snmp_oid": "get[1.3.6.1.4.1.9.9.194.1.1.1.0]",
+            "key": "asr.pppoe.active",
+            "history": "7d",
+            "trends": "90d",
+            "tags": [
+              {
+                "tag": "component",
+                "value": "pppoe"
+              }
+            ]
+          },
+          {
+            "uuid": "69d89f1e2ee7544788539cdf2a0b9665",
+            "name": "PPPoE: limite máximo permitido",
+            "type": "SNMP_AGENT",
+            "snmp_oid": "get[1.3.6.1.4.1.9.9.194.1.1.3.0]",
+            "key": "asr.pppoe.limit",
+            "history": "7d",
+            "trends": "90d",
+            "tags": [
+              {
+                "tag": "component",
+                "value": "bras"
+              }
+            ]
+          },
+          {
+            "uuid": "3c704e3d0f9954faa847c3157447c11a",
+            "name": "PPPoE: pico desde o boot",
+            "type": "SNMP_AGENT",
+            "snmp_oid": "get[1.3.6.1.4.1.9.9.194.1.1.2.0]",
+            "key": "asr.pppoe.peak",
+            "history": "7d",
+            "trends": "90d",
+            "tags": [
+              {
+                "tag": "component",
+                "value": "pppoe"
+              }
+            ]
+          },
+          {
+            "uuid": "f6a52c351e1252d1a5101bcc347eea8b",
+            "name": "QFP: tráfego entrada",
+            "type": "SNMP_AGENT",
+            "snmp_oid": "get[1.3.6.1.4.1.9.9.715.1.1.6.1.7.{$ASR.QFP.INDEX}.2]",
+            "key": "asr.qfp.in",
+            "history": "7d",
+            "trends": "90d",
+            "units": "bps",
+            "tags": [
+              {
+                "tag": "component",
+                "value": "qfp"
+              }
+            ]
+          },
+          {
+            "uuid": "5a1ddace36de548ca0618d8bc2d35791",
+            "name": "QFP: throughput licenciado",
+            "type": "SNMP_AGENT",
+            "snmp_oid": "get[1.3.6.1.4.1.9.9.715.1.1.8.1.1.{$ASR.QFP.INDEX}]",
+            "key": "asr.qfp.licensed",
+            "delay": "1h",
+            "history": "7d",
+            "trends": "90d",
+            "units": "bps",
+            "tags": [
+              {
+                "tag": "component",
+                "value": "qfp"
+              }
+            ]
+          },
+          {
+            "uuid": "3013c90522335f369af6a4c2eedb09d8",
+            "name": "QFP DRAM: livre",
+            "type": "SNMP_AGENT",
+            "snmp_oid": "get[1.3.6.1.4.1.9.9.715.1.1.7.1.13.{$ASR.QFP.INDEX}.1]",
+            "key": "asr.qfp.memory.free",
+            "history": "7d",
+            "trends": "90d",
+            "units": "B",
+            "tags": [
+              {
+                "tag": "component",
+                "value": "qfp"
+              }
+            ]
+          },
+          {
+            "uuid": "dd11e5484bce539999a47895de46faba",
+            "name": "QFP DRAM: total",
+            "type": "SNMP_AGENT",
+            "snmp_oid": "get[1.3.6.1.4.1.9.9.715.1.1.7.1.9.{$ASR.QFP.INDEX}.1]",
+            "key": "asr.qfp.memory.total",
+            "history": "7d",
+            "trends": "90d",
+            "units": "B",
+            "tags": [
+              {
+                "tag": "component",
+                "value": "qfp"
+              }
+            ]
+          },
+          {
+            "uuid": "6c68de8cb6e65b7a92be9065b9a62109",
+            "name": "QFP DRAM: em uso",
+            "type": "SNMP_AGENT",
+            "snmp_oid": "get[1.3.6.1.4.1.9.9.715.1.1.7.1.11.{$ASR.QFP.INDEX}.1]",
+            "key": "asr.qfp.memory.used",
+            "history": "7d",
+            "trends": "90d",
+            "units": "B",
+            "tags": [
+              {
+                "tag": "component",
+                "value": "qfp"
+              }
+            ]
+          },
+          {
+            "uuid": "5a0d5bc0872c5fdab9bcc886541be27f",
+            "name": "QFP: tráfego saída",
+            "type": "SNMP_AGENT",
+            "snmp_oid": "get[1.3.6.1.4.1.9.9.715.1.1.6.1.13.{$ASR.QFP.INDEX}.2]",
+            "key": "asr.qfp.out",
+            "history": "7d",
+            "trends": "90d",
+            "units": "bps",
+            "tags": [
+              {
+                "tag": "component",
+                "value": "qfp"
+              }
+            ]
+          },
+          {
+            "uuid": "56114de622e95971a3cd0b215c70b950",
+            "name": "QFP: carga de processamento 1 minuto",
+            "type": "SNMP_AGENT",
+            "snmp_oid": "get[1.3.6.1.4.1.9.9.715.1.1.6.1.14.{$ASR.QFP.INDEX}.2]",
+            "key": "asr.qfp.util",
+            "history": "7d",
+            "trends": "90d",
+            "units": "%",
+            "tags": [
+              {
+                "tag": "component",
+                "value": "qfp"
+              }
+            ],
+            "triggers": [
+              {
+                "uuid": "fde9a653a7145f45b97bde9110169ea9",
+                "expression": "min(/Cisco ASR1001-X BRAS - AJ Network/asr.qfp.util,5m)>{$ASR.QFP.WARN}",
+                "name": "Cisco: QFP elevada",
+                "priority": "WARNING"
+              }
+            ]
+          },
+          {
+            "uuid": "4317679c687c5f16aef82d8ee029a093",
+            "name": "IPv4: entradas ipCidrRouteNumber",
+            "type": "SNMP_AGENT",
+            "snmp_oid": "get[1.3.6.1.2.1.4.24.3.0]",
+            "key": "asr.routes.ipv4",
+            "history": "7d",
+            "trends": "90d",
+            "tags": [
+              {
+                "tag": "component",
+                "value": "bras"
+              }
+            ]
+          },
+          {
+            "uuid": "9d921d4de7e855f3a0c8810a54eeb11d",
+            "name": "Versão IOS XE",
+            "type": "SNMP_AGENT",
+            "snmp_oid": "get[1.3.6.1.2.1.1.1.0]",
+            "key": "asr.system.description",
+            "delay": "1h",
+            "history": "7d",
+            "value_type": "TEXT",
+            "tags": [
+              {
+                "tag": "component",
+                "value": "system"
+              }
+            ]
+          },
+          {
+            "uuid": "ff7c451e94715e869a4d2a13cfbd2bcd",
+            "name": "Nome do equipamento",
+            "type": "SNMP_AGENT",
+            "snmp_oid": "get[1.3.6.1.2.1.1.5.0]",
+            "key": "asr.system.name",
+            "delay": "1h",
+            "history": "7d",
+            "value_type": "CHAR",
+            "tags": [
+              {
+                "tag": "component",
+                "value": "system"
+              }
+            ]
+          },
+          {
+            "uuid": "9f32565f21c9552a8628bf4308f1fc5c",
+            "name": "Serial do chassi",
+            "type": "SNMP_AGENT",
+            "snmp_oid": "get[1.3.6.1.2.1.47.1.1.1.1.11.1]",
+            "key": "asr.system.serial",
+            "delay": "1h",
+            "history": "7d",
+            "value_type": "CHAR",
+            "tags": [
+              {
+                "tag": "component",
+                "value": "system"
+              }
+            ]
+          },
+          {
+            "uuid": "c275b00fb90358de8babf7930d6570fd",
+            "name": "Uptime SNMP",
+            "type": "SNMP_AGENT",
+            "snmp_oid": "get[1.3.6.1.2.1.1.3.0]",
+            "key": "asr.system.uptime",
+            "history": "7d",
+            "trends": "90d",
+            "units": "uptime",
+            "preprocessing": [
+              {
+                "type": "MULTIPLIER",
+                "parameters": [
+                  "0.01"
+                ]
+              }
+            ],
+            "tags": [
+              {
+                "tag": "component",
+                "value": "system"
+              }
+            ],
+            "triggers": [
+              {
+                "uuid": "49c8f0d05b1b5b02a4f795088c05b765",
+                "expression": "nodata(/Cisco ASR1001-X BRAS - AJ Network/asr.system.uptime,5m)=1",
+                "name": "Cisco: sem coleta SNMP há 5 minutos",
+                "priority": "WARNING",
+                "dependencies": [
+                  {
+                    "name": "Cisco: indisponível por ICMP",
+                    "expression": "max(/Cisco ASR1001-X BRAS - AJ Network/icmpping,3m)=0"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "uuid": "bb0eaf9c71625cb1b3071ded6a259282",
+            "name": "PPPoE: snapshot validado por NAS-port/VLAN",
+            "type": "SNMP_AGENT",
+            "snmp_oid": "walk[1.3.6.1.4.1.9.9.786.1.1.1.1.3,1.3.6.1.4.1.9.9.786.1.1.1.1.22,1.3.6.1.4.1.9.9.194.1.1.1]",
+            "key": "asr.vlan.snapshot",
+            "history": "7d",
+            "value_type": "TEXT",
+            "preprocessing": [
+              {
+                "type": "JAVASCRIPT",
+                "parameters": [
+                  "// Only publish a complete, internally consistent PPPoE snapshot.\nvar rows={},total=null;\nvar base='1.3.6.1.4.1.9.9.786.1.1.1.1.';\nvalue.split('\\n').forEach(function(line){\n var m=line.match(/^\\.?([0-9.]+)\\s*=\\s*(.*)$/);if(!m)return;\n var oid=m[1],v=m[2];\n if(oid==='1.3.6.1.4.1.9.9.194.1.1.1.0'){var n=v.match(/(?:Gauge32|INTEGER):\\s*(\\d+)/);if(n)total=Number(n[1]);return;}\n if(oid.indexOf(base)!==0)return;\n var a=oid.slice(base.length).split('.');if(a.length!==2)return;\n var r=rows[a[1]]||(rows[a[1]]={});\n if(a[0]==='3'){var s=v.match(/(?:INTEGER:\\s*)?(?:\\w+\\()?([0-9]+)\\)?$/);if(s)r.state=Number(s[1]);}\n if(a[0]==='22'){var p=v.match(/nas-port:(\\d+\\/\\d+\\/\\d+)\\/(\\d+)\"?$/);if(p){r.port=p[1];r.vlan=Number(p[2]);}}\n});\nif(total===null)throw 'PPPoE total missing';\nvar groups={},sum=0;\nObject.keys(rows).forEach(function(k){var r=rows[k];if(r.state===undefined)throw 'Incomplete session snapshot';if(r.state!==3)return;if(!r.port||r.vlan<1||r.vlan>4094)throw 'Unvalidated NAS port format';var id=r.port+'/'+r.vlan;var g=groups[id]||(groups[id]={id:id,port:r.port,vlan:r.vlan,online:0});g.online++;sum++;});\nif(sum!==total)throw 'Session total mismatch';\nreturn JSON.stringify({total:total,groups:Object.keys(groups).sort().map(function(k){return groups[k];})});\n"
+                ]
+              }
+            ],
+            "tags": [
+              {
+                "tag": "component",
+                "value": "bras"
+              }
+            ]
+          },
+          {
+            "uuid": "fbeca580923d578d948f62930fff1530",
+            "name": "Disponibilidade ICMP",
+            "type": "SIMPLE",
+            "key": "icmpping",
+            "history": "7d",
+            "trends": "90d",
+            "tags": [
+              {
+                "tag": "component",
+                "value": "availability"
+              }
+            ],
+            "triggers": [
+              {
+                "uuid": "4e5cf5eba14157879e5e8a3a3e6eb916",
+                "expression": "max(/Cisco ASR1001-X BRAS - AJ Network/icmpping,3m)=0",
+                "name": "Cisco: indisponível por ICMP",
+                "priority": "HIGH"
+              }
+            ]
+          },
+          {
+            "uuid": "e707da51c68153b4a6016928002b4476",
+            "name": "Perda ICMP",
+            "type": "SIMPLE",
+            "key": "icmppingloss",
+            "history": "7d",
+            "value_type": "FLOAT",
+            "trends": "90d",
+            "units": "%",
+            "tags": [
+              {
+                "tag": "component",
+                "value": "availability"
+              }
+            ]
+          },
+          {
+            "uuid": "9bde4b7e75fa5d9ea3ad1c8ead75af4e",
+            "name": "Latência ICMP",
+            "type": "SIMPLE",
+            "key": "icmppingsec",
+            "history": "7d",
+            "value_type": "FLOAT",
+            "trends": "90d",
+            "units": "s",
+            "tags": [
+              {
+                "tag": "component",
+                "value": "availability"
+              }
+            ]
+          }
+        ],
+        "discovery_rules": [
+          {
+            "uuid": "bc5950b3d172517ca503e29208b5ac23",
+            "name": "Fontes e ventiladores: estado físico",
+            "type": "SNMP_AGENT",
+            "snmp_oid": "walk[1.3.6.1.2.1.47.1.1.1.1.7,1.3.6.1.2.1.131.1.1.1.3]",
+            "key": "asr.hardware.discovery",
+            "delay": "1h",
+            "filter": {
+              "evaltype": "AND",
+              "conditions": [
+                {
+                  "macro": "{#ENTITY.NAME}",
+                  "value": "^(Power Supply [0-9]+|Fan [0-9]+/[0-9]+)$"
+                },
+                {
+                  "macro": "{#ENTITY.STATE}",
+                  "value": "^[123]$"
+                }
+              ]
+            },
+            "item_prototypes": [
+              {
+                "uuid": "d80b930f503556399c1a1a113b107d37",
+                "name": "{#ENTITY.NAME}: estado operacional",
+                "type": "SNMP_AGENT",
+                "snmp_oid": "get[1.3.6.1.2.1.131.1.1.1.3.{#SNMPINDEX}]",
+                "key": "asr.hardware.oper[{#SNMPINDEX}]",
+                "history": "7d",
+                "trends": "90d",
+                "description": "ENTITY-STATE-MIB: unknown=1, disabled=2, enabled=3.",
+                "tags": [
+                  {
+                    "tag": "component",
+                    "value": "hardware"
+                  }
+                ],
+                "trigger_prototypes": [
+                  {
+                    "uuid": "c7dd1c11b749553b93fdf1c19c2eef90",
+                    "expression": "min(/Cisco ASR1001-X BRAS - AJ Network/asr.hardware.oper[{#SNMPINDEX}],5m)=1 and max(/Cisco ASR1001-X BRAS - AJ Network/asr.hardware.oper[{#SNMPINDEX}],5m)=1 and count(/Cisco ASR1001-X BRAS - AJ Network/asr.hardware.oper[{#SNMPINDEX}],5m)>=3 and nodata(/Cisco ASR1001-X BRAS - AJ Network/asr.hardware.oper[{#SNMPINDEX}],3m)=0",
+                    "name": "{#ENTITY.NAME}: estado operacional desconhecido",
+                    "priority": "WARNING",
+                    "description": "O equipamento não consegue informar o estado do componente.",
+                    "dependencies": [
+                      {
+                        "name": "Cisco: indisponível por ICMP",
+                        "expression": "max(/Cisco ASR1001-X BRAS - AJ Network/icmpping,3m)=0"
+                      },
+                      {
+                        "name": "Cisco: sem coleta SNMP há 5 minutos",
+                        "expression": "nodata(/Cisco ASR1001-X BRAS - AJ Network/asr.system.uptime,5m)=1"
+                      }
+                    ],
+                    "tags": [
+                      {
+                        "tag": "scope",
+                        "value": "availability"
+                      }
+                    ]
+                  },
+                  {
+                    "uuid": "57091a05fd605c4b86893ec2c7d45bed",
+                    "expression": "min(/Cisco ASR1001-X BRAS - AJ Network/asr.hardware.oper[{#SNMPINDEX}],3m)=2 and max(/Cisco ASR1001-X BRAS - AJ Network/asr.hardware.oper[{#SNMPINDEX}],3m)=2 and count(/Cisco ASR1001-X BRAS - AJ Network/asr.hardware.oper[{#SNMPINDEX}],3m)>=3 and nodata(/Cisco ASR1001-X BRAS - AJ Network/asr.hardware.oper[{#SNMPINDEX}],3m)=0",
+                    "name": "{#ENTITY.NAME}: falha operacional (fonte/ventilador)",
+                    "priority": "AVERAGE",
+                    "description": "ENTITY-STATE-MIB: 1 desconhecido, 2 desabilitado, 3 habilitado. Não representa rotação em RPM.",
+                    "dependencies": [
+                      {
+                        "name": "Cisco: indisponível por ICMP",
+                        "expression": "max(/Cisco ASR1001-X BRAS - AJ Network/icmpping,3m)=0"
+                      },
+                      {
+                        "name": "Cisco: sem coleta SNMP há 5 minutos",
+                        "expression": "nodata(/Cisco ASR1001-X BRAS - AJ Network/asr.system.uptime,5m)=1"
+                      }
+                    ],
+                    "tags": [
+                      {
+                        "tag": "scope",
+                        "value": "availability"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "preprocessing": [
+              {
+                "type": "SNMP_WALK_TO_JSON",
+                "parameters": [
+                  "{#ENTITY.NAME}",
+                  "1.3.6.1.2.1.47.1.1.1.1.7",
+                  "0",
+                  "{#ENTITY.STATE}",
+                  "1.3.6.1.2.1.131.1.1.1.3",
+                  "0"
+                ]
+              },
+              {
+                "type": "JAVASCRIPT",
+                "parameters": [
+                  "var a=JSON.parse(value); var required=[\"{#ENTITY.STATE}\"]; return JSON.stringify(a.filter(function(r){return required.every(function(k){return r[k]!==undefined;});}));"
+                ]
+              }
+            ]
+          },
+          {
+            "uuid": "76b87d43f7ae57e186e09748d66c7427",
+            "name": "Interfaces físicas, subinterfaces e loopbacks",
+            "type": "SNMP_AGENT",
+            "snmp_oid": "walk[1.3.6.1.2.1.31.1.1.1.1,1.3.6.1.2.1.31.1.1.1.18]",
+            "key": "asr.if.discovery",
+            "delay": "1h",
+            "filter": {
+              "conditions": [
+                {
+                  "macro": "{#IFNAME}",
+                  "value": "{$ASR.IF.MATCHES}"
+                }
+              ]
+            },
+            "item_prototypes": [
+              {
+                "uuid": "4aa2c31e822353b2a6dd62143328f2b8",
+                "name": "{#IFNAME}: Estado administrativo",
+                "type": "SNMP_AGENT",
+                "snmp_oid": "get[1.3.6.1.2.1.2.2.1.7.{#SNMPINDEX}]",
+                "key": "asr.if.admin[{#SNMPINDEX}]",
+                "history": "7d",
+                "trends": "90d",
+                "tags": [
+                  {
+                    "tag": "component",
+                    "value": "if"
+                  }
+                ]
+              },
+              {
+                "uuid": "d324433683a55190878ded91d2b8a880",
+                "name": "{#IFNAME}: Descartes RX",
+                "type": "SNMP_AGENT",
+                "snmp_oid": "get[1.3.6.1.2.1.2.2.1.13.{#SNMPINDEX}]",
+                "key": "asr.if.in.discards[{#SNMPINDEX}]",
+                "history": "7d",
+                "value_type": "FLOAT",
+                "trends": "90d",
+                "units": "pps",
+                "preprocessing": [
+                  {
+                    "type": "CHANGE_PER_SECOND"
+                  }
+                ],
+                "tags": [
+                  {
+                    "tag": "component",
+                    "value": "if"
+                  }
+                ]
+              },
+              {
+                "uuid": "6386cc9ce29e502f827a5783fadd5f85",
+                "name": "{#IFNAME}: Erros RX",
+                "type": "SNMP_AGENT",
+                "snmp_oid": "get[1.3.6.1.2.1.2.2.1.14.{#SNMPINDEX}]",
+                "key": "asr.if.in.errors[{#SNMPINDEX}]",
+                "history": "7d",
+                "value_type": "FLOAT",
+                "trends": "90d",
+                "units": "pps",
+                "preprocessing": [
+                  {
+                    "type": "CHANGE_PER_SECOND"
+                  }
+                ],
+                "tags": [
+                  {
+                    "tag": "component",
+                    "value": "if"
+                  }
+                ]
+              },
+              {
+                "uuid": "9ac09fea8b3e516e8c128b0b389105f3",
+                "name": "{#IFNAME}: Entrada",
+                "type": "SNMP_AGENT",
+                "snmp_oid": "get[1.3.6.1.2.1.31.1.1.1.6.{#SNMPINDEX}]",
+                "key": "asr.if.in[{#SNMPINDEX}]",
+                "history": "7d",
+                "value_type": "FLOAT",
+                "trends": "90d",
+                "units": "bps",
+                "preprocessing": [
+                  {
+                    "type": "CHANGE_PER_SECOND"
+                  },
+                  {
+                    "type": "MULTIPLIER",
+                    "parameters": [
+                      "8"
+                    ]
+                  }
+                ],
+                "tags": [
+                  {
+                    "tag": "component",
+                    "value": "if"
+                  }
+                ]
+              },
+              {
+                "uuid": "6684cbda70ec5076bb3f528cd4395ac8",
+                "name": "{#IFNAME}: Estado operacional",
+                "type": "SNMP_AGENT",
+                "snmp_oid": "get[1.3.6.1.2.1.2.2.1.8.{#SNMPINDEX}]",
+                "key": "asr.if.oper[{#SNMPINDEX}]",
+                "history": "7d",
+                "trends": "90d",
+                "tags": [
+                  {
+                    "tag": "component",
+                    "value": "if"
+                  }
+                ]
+              },
+              {
+                "uuid": "facae3587ae0574f92b539cd8528f217",
+                "name": "{#IFNAME}: Descartes TX",
+                "type": "SNMP_AGENT",
+                "snmp_oid": "get[1.3.6.1.2.1.2.2.1.19.{#SNMPINDEX}]",
+                "key": "asr.if.out.discards[{#SNMPINDEX}]",
+                "history": "7d",
+                "value_type": "FLOAT",
+                "trends": "90d",
+                "units": "pps",
+                "preprocessing": [
+                  {
+                    "type": "CHANGE_PER_SECOND"
+                  }
+                ],
+                "tags": [
+                  {
+                    "tag": "component",
+                    "value": "if"
+                  }
+                ]
+              },
+              {
+                "uuid": "151e47102c1852c5b499f81d198f391f",
+                "name": "{#IFNAME}: Erros TX",
+                "type": "SNMP_AGENT",
+                "snmp_oid": "get[1.3.6.1.2.1.2.2.1.20.{#SNMPINDEX}]",
+                "key": "asr.if.out.errors[{#SNMPINDEX}]",
+                "history": "7d",
+                "value_type": "FLOAT",
+                "trends": "90d",
+                "units": "pps",
+                "preprocessing": [
+                  {
+                    "type": "CHANGE_PER_SECOND"
+                  }
+                ],
+                "tags": [
+                  {
+                    "tag": "component",
+                    "value": "if"
+                  }
+                ]
+              },
+              {
+                "uuid": "7e17d68598df5f9891d46bb0d45d5df4",
+                "name": "{#IFNAME}: Saída",
+                "type": "SNMP_AGENT",
+                "snmp_oid": "get[1.3.6.1.2.1.31.1.1.1.10.{#SNMPINDEX}]",
+                "key": "asr.if.out[{#SNMPINDEX}]",
+                "history": "7d",
+                "value_type": "FLOAT",
+                "trends": "90d",
+                "units": "bps",
+                "preprocessing": [
+                  {
+                    "type": "CHANGE_PER_SECOND"
+                  },
+                  {
+                    "type": "MULTIPLIER",
+                    "parameters": [
+                      "8"
+                    ]
+                  }
+                ],
+                "tags": [
+                  {
+                    "tag": "component",
+                    "value": "if"
+                  }
+                ]
+              },
+              {
+                "uuid": "7ad12c7d236f5ef4b2f251a606e3d857",
+                "name": "{#IFNAME}: Velocidade",
+                "type": "SNMP_AGENT",
+                "snmp_oid": "get[1.3.6.1.2.1.31.1.1.1.15.{#SNMPINDEX}]",
+                "key": "asr.if.speed[{#SNMPINDEX}]",
+                "history": "7d",
+                "trends": "90d",
+                "units": "bps",
+                "preprocessing": [
+                  {
+                    "type": "MULTIPLIER",
+                    "parameters": [
+                      "1000000"
+                    ]
+                  }
+                ],
+                "tags": [
+                  {
+                    "tag": "component",
+                    "value": "if"
+                  }
+                ]
+              },
+              {
+                "uuid": "298807f63d935019a0b90cbd076c6bdb",
+                "name": "Interface {#IFLABEL}: Interface Description",
+                "type": "SNMP_AGENT",
+                "snmp_oid": "get[1.3.6.1.2.1.31.1.1.1.18.{#SNMPINDEX}]",
+                "key": "net.if.alias[ifAlias.{#SNMPINDEX}]",
+                "delay": "5m",
+                "history": "7d",
+                "value_type": "CHAR",
+                "tags": [
+                  {
+                    "tag": "component",
+                    "value": "interfaces"
+                  },
+                  {
+                    "tag": "interface",
+                    "value": "{#IFNAME}"
+                  }
+                ]
+              },
+              {
+                "uuid": "90f0bf3538e75ce3a2cee265ab4d3106",
+                "name": "Interface {#IFLABEL}: Nome completo da interface",
+                "type": "SNMP_AGENT",
+                "snmp_oid": "get[1.3.6.1.2.1.2.2.1.2.{#SNMPINDEX}]",
+                "key": "net.if.descr[ifDescr.{#SNMPINDEX}]",
+                "delay": "5m",
+                "history": "7d",
+                "value_type": "CHAR",
+                "tags": [
+                  {
+                    "tag": "component",
+                    "value": "interfaces"
+                  },
+                  {
+                    "tag": "interface",
+                    "value": "{#IFNAME}"
+                  }
+                ]
+              },
+              {
+                "uuid": "8cad38e4b91450a98b1989a35389fc36",
+                "name": "Interface {#IFLABEL}: Bits received",
+                "type": "DEPENDENT",
+                "key": "net.if.in[ifHCInOctets.{#SNMPINDEX}]",
+                "history": "7d",
+                "value_type": "FLOAT",
+                "trends": "90d",
+                "master_item": {
+                  "key": "asr.if.in[{#SNMPINDEX}]"
+                },
+                "tags": [
+                  {
+                    "tag": "component",
+                    "value": "interfaces"
+                  },
+                  {
+                    "tag": "interface",
+                    "value": "{#IFNAME}"
+                  }
+                ]
+              },
+              {
+                "uuid": "a9564b33ff6c59399111db9d70155209",
+                "name": "Interface {#IFLABEL}: Nome da interface",
+                "type": "SNMP_AGENT",
+                "snmp_oid": "get[1.3.6.1.2.1.31.1.1.1.1.{#SNMPINDEX}]",
+                "key": "net.if.name[ifName.{#SNMPINDEX}]",
+                "delay": "5m",
+                "history": "7d",
+                "value_type": "CHAR",
+                "tags": [
+                  {
+                    "tag": "component",
+                    "value": "interfaces"
+                  },
+                  {
+                    "tag": "interface",
+                    "value": "{#IFNAME}"
+                  }
+                ]
+              },
+              {
+                "uuid": "0c228c43a89a577c96d9f6da13491538",
+                "name": "Interface {#IFLABEL}: Bits sent",
+                "type": "DEPENDENT",
+                "key": "net.if.out[ifHCOutOctets.{#SNMPINDEX}]",
+                "history": "7d",
+                "value_type": "FLOAT",
+                "trends": "90d",
+                "master_item": {
+                  "key": "asr.if.out[{#SNMPINDEX}]"
+                },
+                "tags": [
+                  {
+                    "tag": "component",
+                    "value": "interfaces"
+                  },
+                  {
+                    "tag": "interface",
+                    "value": "{#IFNAME}"
+                  }
+                ]
+              },
+              {
+                "uuid": "634991837cf053738b8d9c2c31b9e30e",
+                "name": "Interface {#IFLABEL}: Velocidade do enlace",
+                "type": "DEPENDENT",
+                "key": "net.if.speed[ifHighSpeed.{#SNMPINDEX}]",
+                "history": "7d",
+                "trends": "90d",
+                "master_item": {
+                  "key": "asr.if.speed[{#SNMPINDEX}]"
+                },
+                "tags": [
+                  {
+                    "tag": "component",
+                    "value": "interfaces"
+                  },
+                  {
+                    "tag": "interface",
+                    "value": "{#IFNAME}"
+                  }
+                ]
+              },
+              {
+                "uuid": "c1970ab5496752b699f18becd026371c",
+                "name": "Interface {#IFLABEL}: Operational status",
+                "type": "DEPENDENT",
+                "key": "net.if.status[ifOperStatus.{#SNMPINDEX}]",
+                "history": "7d",
+                "trends": "90d",
+                "master_item": {
+                  "key": "asr.if.oper[{#SNMPINDEX}]"
+                },
+                "tags": [
+                  {
+                    "tag": "component",
+                    "value": "interfaces"
+                  },
+                  {
+                    "tag": "interface",
+                    "value": "{#IFNAME}"
+                  }
+                ]
+              }
+            ],
+            "trigger_prototypes": [
+              {
+                "uuid": "5a5ba9dce8435ec8bed602dff582efe9",
+                "expression": "{$ASR.IF.CONTROL:\"{#IFNAME}\"}=1 and min(/Cisco ASR1001-X BRAS - AJ Network/asr.if.oper[{#SNMPINDEX}],3m)=2 and max(/Cisco ASR1001-X BRAS - AJ Network/asr.if.oper[{#SNMPINDEX}],3m)=2 and count(/Cisco ASR1001-X BRAS - AJ Network/asr.if.oper[{#SNMPINDEX}],3m)>=3 and last(/Cisco ASR1001-X BRAS - AJ Network/asr.if.admin[{#SNMPINDEX}])=1 and nodata(/Cisco ASR1001-X BRAS - AJ Network/asr.if.oper[{#SNMPINDEX}],3m)=0 and nodata(/Cisco ASR1001-X BRAS - AJ Network/asr.if.admin[{#SNMPINDEX}],3m)=0",
+                "name": "Interface {#IFLABEL}: porta DOWN",
+                "priority": "AVERAGE",
+                "description": "Interface habilitada no Cisco, mas sem enlace por pelo menos 3 amostras. Porta em shutdown não dispara. Portas sem uso podem ser excluídas com {$ASR.IF.CONTROL:\"nome\"}=0.",
+                "dependencies": [
+                  {
+                    "name": "Cisco: indisponível por ICMP",
+                    "expression": "max(/Cisco ASR1001-X BRAS - AJ Network/icmpping,3m)=0"
+                  },
+                  {
+                    "name": "Cisco: sem coleta SNMP há 5 minutos",
+                    "expression": "nodata(/Cisco ASR1001-X BRAS - AJ Network/asr.system.uptime,5m)=1"
+                  }
+                ],
+                "tags": [
+                  {
+                    "tag": "component",
+                    "value": "interfaces"
+                  },
+                  {
+                    "tag": "interface",
+                    "value": "{#IFNAME}"
+                  },
+                  {
+                    "tag": "scope",
+                    "value": "availability"
+                  }
+                ]
+              },
+              {
+                "uuid": "9b3426f4fc1d5d9a87cc235f6927d3d6",
+                "expression": "{$ASR.IF.CONTROL:\"{#IFNAME}\"}=1 and {$ASR.IF.MIN.SPEED:\"{#IFNAME}\"}>0 and max(/Cisco ASR1001-X BRAS - AJ Network/asr.if.speed[{#SNMPINDEX}],3m)<{$ASR.IF.MIN.SPEED:\"{#IFNAME}\"} and count(/Cisco ASR1001-X BRAS - AJ Network/asr.if.speed[{#SNMPINDEX}],3m)>=3 and last(/Cisco ASR1001-X BRAS - AJ Network/asr.if.oper[{#SNMPINDEX}])=1 and last(/Cisco ASR1001-X BRAS - AJ Network/asr.if.admin[{#SNMPINDEX}])=1 and nodata(/Cisco ASR1001-X BRAS - AJ Network/asr.if.oper[{#SNMPINDEX}],3m)=0 and nodata(/Cisco ASR1001-X BRAS - AJ Network/asr.if.admin[{#SNMPINDEX}],3m)=0 and nodata(/Cisco ASR1001-X BRAS - AJ Network/asr.if.speed[{#SNMPINDEX}],3m)=0",
+                "name": "Interface {#IFLABEL}: velocidade abaixo do esperado",
+                "priority": "WARNING",
+                "description": "Defina {$ASR.IF.MIN.SPEED:\"nome\"} em bps conforme a capacidade contratada/esperada. Padrão zero não presume velocidade.",
+                "dependencies": [
+                  {
+                    "name": "Cisco: indisponível por ICMP",
+                    "expression": "max(/Cisco ASR1001-X BRAS - AJ Network/icmpping,3m)=0"
+                  },
+                  {
+                    "name": "Cisco: sem coleta SNMP há 5 minutos",
+                    "expression": "nodata(/Cisco ASR1001-X BRAS - AJ Network/asr.system.uptime,5m)=1"
+                  }
+                ],
+                "tags": [
+                  {
+                    "tag": "scope",
+                    "value": "availability"
+                  }
+                ]
+              },
+              {
+                "uuid": "1f621073de66580986663a19fa9ac586",
+                "expression": "{$ASR.IF.CONTROL:\"{#IFNAME}\"}=1 and change(/Cisco ASR1001-X BRAS - AJ Network/asr.if.speed[{#SNMPINDEX}])<0 and last(/Cisco ASR1001-X BRAS - AJ Network/asr.if.speed[{#SNMPINDEX}])>0 and last(/Cisco ASR1001-X BRAS - AJ Network/asr.if.oper[{#SNMPINDEX}])=1 and last(/Cisco ASR1001-X BRAS - AJ Network/asr.if.admin[{#SNMPINDEX}])=1 and nodata(/Cisco ASR1001-X BRAS - AJ Network/asr.if.oper[{#SNMPINDEX}],3m)=0 and nodata(/Cisco ASR1001-X BRAS - AJ Network/asr.if.admin[{#SNMPINDEX}],3m)=0 and nodata(/Cisco ASR1001-X BRAS - AJ Network/asr.if.speed[{#SNMPINDEX}],3m)=0",
+                "name": "Interface {#IFLABEL}: velocidade do enlace reduziu",
+                "priority": "WARNING",
+                "description": "Compara velocidade negociada atual com a amostra anterior. Evento informativo de redução; não mede ocupação de banda.",
+                "dependencies": [
+                  {
+                    "name": "Cisco: indisponível por ICMP",
+                    "expression": "max(/Cisco ASR1001-X BRAS - AJ Network/icmpping,3m)=0"
+                  },
+                  {
+                    "name": "Cisco: sem coleta SNMP há 5 minutos",
+                    "expression": "nodata(/Cisco ASR1001-X BRAS - AJ Network/asr.system.uptime,5m)=1"
+                  }
+                ],
+                "tags": [
+                  {
+                    "tag": "scope",
+                    "value": "availability"
+                  }
+                ]
+              }
+            ],
+            "preprocessing": [
+              {
+                "type": "SNMP_WALK_TO_JSON",
+                "parameters": [
+                  "{#IFNAME}",
+                  "1.3.6.1.2.1.31.1.1.1.1",
+                  "0",
+                  "{#IFALIAS}",
+                  "1.3.6.1.2.1.31.1.1.1.18",
+                  "0"
+                ]
+              },
+              {
+                "type": "JAVASCRIPT",
+                "parameters": [
+                  "var a=JSON.parse(value);return JSON.stringify(a.filter(function(r){return r[\"{#IFNAME}\"]!==undefined;}).map(function(r){if(r[\"{#IFALIAS}\"]===undefined)r[\"{#IFALIAS}\"]=\"\";r[\"{#IFLABEL}\"]=r[\"{#IFNAME}\"]+(r[\"{#IFALIAS}\"]?\" (\"+r[\"{#IFALIAS}\"]+\")\":\"\");return r;}));"
+                ]
+              }
+            ],
+            "overrides": [
+              {
+                "name": "Subinterfaces sem contadores IF-MIB de erros",
+                "step": "1",
+                "filter": {
+                  "conditions": [
+                    {
+                      "macro": "{#IFNAME}",
+                      "value": "[.]"
+                    }
+                  ]
+                },
+                "operations": [
+                  {
+                    "operator": "REGEXP",
+                    "value": ": (Erros|Descartes) ",
+                    "status": "DISABLED"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "uuid": "cd31b75ec0ec550a93b66c429e8492c4",
+            "name": "SFP: potência óptica TX/RX e limites do fabricante",
+            "type": "SNMP_AGENT",
+            "snmp_oid": "walk[1.3.6.1.2.1.47.1.1.1.1.7,1.3.6.1.2.1.47.1.1.1.1.4,1.3.6.1.2.1.47.1.3.2.1.2,1.3.6.1.2.1.31.1.1.1.1,1.3.6.1.4.1.9.9.91.1.1.1.1.1,1.3.6.1.4.1.9.9.91.1.1.1.1.2,1.3.6.1.4.1.9.9.91.1.1.1.1.3,1.3.6.1.4.1.9.9.91.1.2.1.1.2,1.3.6.1.4.1.9.9.91.1.2.1.1.3]",
+            "key": "asr.optics.discovery",
+            "delay": "1h",
+            "item_prototypes": [
+              {
+                "uuid": "433272885d6250bc986b9c40daed3143",
+                "name": "Interface {#IFNAME}: SFP {#DIR} administração da porta",
+                "type": "SNMP_AGENT",
+                "snmp_oid": "get[1.3.6.1.2.1.2.2.1.7.{#IFINDEX}]",
+                "key": "asr.optics.admin[{#SNMPINDEX}]",
+                "history": "7d",
+                "trends": "90d",
+                "tags": [
+                  {
+                    "tag": "component",
+                    "value": "optics"
+                  },
+                  {
+                    "tag": "direction",
+                    "value": "{#DIR}"
+                  },
+                  {
+                    "tag": "interface",
+                    "value": "{#IFNAME}"
+                  }
+                ]
+              },
+              {
+                "uuid": "e1abe9e5dd585c90b8a49934de70a53d",
+                "name": "Interface {#IFNAME}: SFP {#DIR} limite crithi",
+                "type": "SNMP_AGENT",
+                "snmp_oid": "get[1.3.6.1.4.1.9.9.91.1.2.1.1.4.{#SNMPINDEX}.{#CRITHI}]",
+                "key": "asr.optics.crithi[{#SNMPINDEX}]",
+                "delay": "10m",
+                "history": "7d",
+                "value_type": "FLOAT",
+                "trends": "90d",
+                "preprocessing": [
+                  {
+                    "type": "JAVASCRIPT",
+                    "parameters": [
+                      "var v=Number(value);if(!isFinite(v)||Math.abs(v)>=1000000000)throw \"Leitura fora da faixa válida\";return v*Math.pow(10,({#SCALE}-9)*3-Math.max(0,{#PREC}));"
+                    ]
+                  }
+                ],
+                "tags": [
+                  {
+                    "tag": "component",
+                    "value": "optics"
+                  },
+                  {
+                    "tag": "direction",
+                    "value": "{#DIR}"
+                  },
+                  {
+                    "tag": "interface",
+                    "value": "{#IFNAME}"
+                  }
+                ]
+              },
+              {
+                "uuid": "61132c32c24c53209b767e59575332be",
+                "name": "Interface {#IFNAME}: SFP {#DIR} limite critlo",
+                "type": "SNMP_AGENT",
+                "snmp_oid": "get[1.3.6.1.4.1.9.9.91.1.2.1.1.4.{#SNMPINDEX}.{#CRITLO}]",
+                "key": "asr.optics.critlo[{#SNMPINDEX}]",
+                "delay": "10m",
+                "history": "7d",
+                "value_type": "FLOAT",
+                "trends": "90d",
+                "preprocessing": [
+                  {
+                    "type": "JAVASCRIPT",
+                    "parameters": [
+                      "var v=Number(value);if(!isFinite(v)||Math.abs(v)>=1000000000)throw \"Leitura fora da faixa válida\";return v*Math.pow(10,({#SCALE}-9)*3-Math.max(0,{#PREC}));"
+                    ]
+                  }
+                ],
+                "tags": [
+                  {
+                    "tag": "component",
+                    "value": "optics"
+                  },
+                  {
+                    "tag": "direction",
+                    "value": "{#DIR}"
+                  },
+                  {
+                    "tag": "interface",
+                    "value": "{#IFNAME}"
+                  }
+                ]
+              },
+              {
+                "uuid": "55ac9da5a0fe512f94a4cd72e8dd1e7c",
+                "name": "Interface {#IFNAME}: SFP {#DIR} estado do enlace",
+                "type": "SNMP_AGENT",
+                "snmp_oid": "get[1.3.6.1.2.1.2.2.1.8.{#IFINDEX}]",
+                "key": "asr.optics.oper[{#SNMPINDEX}]",
+                "history": "7d",
+                "trends": "90d",
+                "tags": [
+                  {
+                    "tag": "component",
+                    "value": "optics"
+                  },
+                  {
+                    "tag": "direction",
+                    "value": "{#DIR}"
+                  },
+                  {
+                    "tag": "interface",
+                    "value": "{#IFNAME}"
+                  }
+                ]
+              },
+              {
+                "uuid": "e595b9c16c5a5128ac41a2949ef8e2b4",
+                "name": "Interface {#IFNAME}: {#DIR} Power",
+                "type": "SNMP_AGENT",
+                "snmp_oid": "get[1.3.6.1.4.1.9.9.91.1.1.1.1.4.{#SNMPINDEX}]",
+                "key": "asr.optics.power[{#SNMPINDEX}]",
+                "history": "7d",
+                "value_type": "FLOAT",
+                "trends": "90d",
+                "preprocessing": [
+                  {
+                    "type": "JAVASCRIPT",
+                    "parameters": [
+                      "var v=Number(value);if(!isFinite(v)||Math.abs(v)>=1000000000)throw \"Leitura fora da faixa válida\";return v*Math.pow(10,({#SCALE}-9)*3-Math.max(0,{#PREC}));"
+                    ]
+                  }
+                ],
+                "tags": [
+                  {
+                    "tag": "component",
+                    "value": "optics"
+                  },
+                  {
+                    "tag": "direction",
+                    "value": "{#DIR}"
+                  },
+                  {
+                    "tag": "interface",
+                    "value": "{#IFNAME}"
+                  }
+                ]
+              },
+              {
+                "uuid": "84130d0016fa59ddbdfd4cb01cd47882",
+                "name": "Interface {#IFNAME}: SFP {#DIR} estado do sensor",
+                "type": "SNMP_AGENT",
+                "snmp_oid": "get[1.3.6.1.4.1.9.9.91.1.1.1.1.5.{#SNMPINDEX}]",
+                "key": "asr.optics.status[{#SNMPINDEX}]",
+                "history": "7d",
+                "trends": "90d",
+                "tags": [
+                  {
+                    "tag": "component",
+                    "value": "optics"
+                  },
+                  {
+                    "tag": "direction",
+                    "value": "{#DIR}"
+                  },
+                  {
+                    "tag": "interface",
+                    "value": "{#IFNAME}"
+                  }
+                ]
+              },
+              {
+                "uuid": "2e18d9a2a9a256fab892064ef666b177",
+                "name": "Interface {#IFNAME}: SFP {#DIR} limite warnhi",
+                "type": "SNMP_AGENT",
+                "snmp_oid": "get[1.3.6.1.4.1.9.9.91.1.2.1.1.4.{#SNMPINDEX}.{#WARNHI}]",
+                "key": "asr.optics.warnhi[{#SNMPINDEX}]",
+                "delay": "10m",
+                "history": "7d",
+                "value_type": "FLOAT",
+                "trends": "90d",
+                "preprocessing": [
+                  {
+                    "type": "JAVASCRIPT",
+                    "parameters": [
+                      "var v=Number(value);if(!isFinite(v)||Math.abs(v)>=1000000000)throw \"Leitura fora da faixa válida\";return v*Math.pow(10,({#SCALE}-9)*3-Math.max(0,{#PREC}));"
+                    ]
+                  }
+                ],
+                "tags": [
+                  {
+                    "tag": "component",
+                    "value": "optics"
+                  },
+                  {
+                    "tag": "direction",
+                    "value": "{#DIR}"
+                  },
+                  {
+                    "tag": "interface",
+                    "value": "{#IFNAME}"
+                  }
+                ]
+              },
+              {
+                "uuid": "17316f4e06d25cebbd71df22403c322a",
+                "name": "Interface {#IFNAME}: SFP {#DIR} limite warnlo",
+                "type": "SNMP_AGENT",
+                "snmp_oid": "get[1.3.6.1.4.1.9.9.91.1.2.1.1.4.{#SNMPINDEX}.{#WARNLO}]",
+                "key": "asr.optics.warnlo[{#SNMPINDEX}]",
+                "delay": "10m",
+                "history": "7d",
+                "value_type": "FLOAT",
+                "trends": "90d",
+                "preprocessing": [
+                  {
+                    "type": "JAVASCRIPT",
+                    "parameters": [
+                      "var v=Number(value);if(!isFinite(v)||Math.abs(v)>=1000000000)throw \"Leitura fora da faixa válida\";return v*Math.pow(10,({#SCALE}-9)*3-Math.max(0,{#PREC}));"
+                    ]
+                  }
+                ],
+                "tags": [
+                  {
+                    "tag": "component",
+                    "value": "optics"
+                  },
+                  {
+                    "tag": "direction",
+                    "value": "{#DIR}"
+                  },
+                  {
+                    "tag": "interface",
+                    "value": "{#IFNAME}"
+                  }
+                ]
+              }
+            ],
+            "trigger_prototypes": [
+              {
+                "uuid": "55f3560aa7d4509db2d2c8934b44ed3c",
+                "expression": "min(/Cisco ASR1001-X BRAS - AJ Network/asr.optics.status[{#SNMPINDEX}],3m)>1 and count(/Cisco ASR1001-X BRAS - AJ Network/asr.optics.status[{#SNMPINDEX}],3m)>=3 and last(/Cisco ASR1001-X BRAS - AJ Network/asr.optics.admin[{#SNMPINDEX}])=1 and nodata(/Cisco ASR1001-X BRAS - AJ Network/asr.optics.status[{#SNMPINDEX}],3m)=0",
+                "name": "Interface {#IFNAME}: sensor óptico {#DIR} indisponível",
+                "priority": "WARNING",
+                "description": "Sensor óptico sem leitura confiável.",
+                "dependencies": [
+                  {
+                    "name": "Cisco: indisponível por ICMP",
+                    "expression": "max(/Cisco ASR1001-X BRAS - AJ Network/icmpping,3m)=0"
+                  },
+                  {
+                    "name": "Cisco: sem coleta SNMP há 5 minutos",
+                    "expression": "nodata(/Cisco ASR1001-X BRAS - AJ Network/asr.system.uptime,5m)=1"
+                  }
+                ],
+                "tags": [
+                  {
+                    "tag": "component",
+                    "value": "optics"
+                  },
+                  {
+                    "tag": "direction",
+                    "value": "{#DIR}"
+                  },
+                  {
+                    "tag": "interface",
+                    "value": "{#IFNAME}"
+                  }
+                ]
+              },
+              {
+                "uuid": "c277be08000f5696a5980703a29e2084",
+                "expression": "min(/Cisco ASR1001-X BRAS - AJ Network/asr.optics.power[{#SNMPINDEX}],3m)>=last(/Cisco ASR1001-X BRAS - AJ Network/asr.optics.warnhi[{#SNMPINDEX}]) and nodata(/Cisco ASR1001-X BRAS - AJ Network/asr.optics.warnhi[{#SNMPINDEX}],30m)=0 and last(/Cisco ASR1001-X BRAS - AJ Network/asr.optics.status[{#SNMPINDEX}])=1 and last(/Cisco ASR1001-X BRAS - AJ Network/asr.optics.oper[{#SNMPINDEX}])=1 and last(/Cisco ASR1001-X BRAS - AJ Network/asr.optics.admin[{#SNMPINDEX}])=1 and nodata(/Cisco ASR1001-X BRAS - AJ Network/asr.optics.power[{#SNMPINDEX}],3m)=0 and nodata(/Cisco ASR1001-X BRAS - AJ Network/asr.optics.status[{#SNMPINDEX}],3m)=0 and nodata(/Cisco ASR1001-X BRAS - AJ Network/asr.optics.oper[{#SNMPINDEX}],3m)=0 and count(/Cisco ASR1001-X BRAS - AJ Network/asr.optics.power[{#SNMPINDEX}],3m)>=3",
+                "name": "Interface {#IFNAME}: SFP {#DIR} sinal alto (aviso)",
+                "priority": "WARNING",
+                "description": "Limite obtido do SFP via CISCO-ENTITY-SENSOR-MIB. Só avalia com sensor válido e porta UP; porta DOWN tem alerta próprio.",
+                "dependencies": [
+                  {
+                    "name": "Cisco: indisponível por ICMP",
+                    "expression": "max(/Cisco ASR1001-X BRAS - AJ Network/icmpping,3m)=0"
+                  },
+                  {
+                    "name": "Cisco: sem coleta SNMP há 5 minutos",
+                    "expression": "nodata(/Cisco ASR1001-X BRAS - AJ Network/asr.system.uptime,5m)=1"
+                  },
+                  {
+                    "name": "Interface {#IFNAME}: SFP {#DIR} sinal alto CRÍTICO",
+                    "expression": "min(/Cisco ASR1001-X BRAS - AJ Network/asr.optics.power[{#SNMPINDEX}],3m)>=last(/Cisco ASR1001-X BRAS - AJ Network/asr.optics.crithi[{#SNMPINDEX}]) and nodata(/Cisco ASR1001-X BRAS - AJ Network/asr.optics.crithi[{#SNMPINDEX}],30m)=0 and last(/Cisco ASR1001-X BRAS - AJ Network/asr.optics.status[{#SNMPINDEX}])=1 and last(/Cisco ASR1001-X BRAS - AJ Network/asr.optics.oper[{#SNMPINDEX}])=1 and last(/Cisco ASR1001-X BRAS - AJ Network/asr.optics.admin[{#SNMPINDEX}])=1 and nodata(/Cisco ASR1001-X BRAS - AJ Network/asr.optics.power[{#SNMPINDEX}],3m)=0 and nodata(/Cisco ASR1001-X BRAS - AJ Network/asr.optics.status[{#SNMPINDEX}],3m)=0 and nodata(/Cisco ASR1001-X BRAS - AJ Network/asr.optics.oper[{#SNMPINDEX}],3m)=0 and count(/Cisco ASR1001-X BRAS - AJ Network/asr.optics.power[{#SNMPINDEX}],3m)>=3"
+                  }
+                ],
+                "tags": [
+                  {
+                    "tag": "component",
+                    "value": "optics"
+                  },
+                  {
+                    "tag": "direction",
+                    "value": "{#DIR}"
+                  },
+                  {
+                    "tag": "interface",
+                    "value": "{#IFNAME}"
+                  }
+                ]
+              },
+              {
+                "uuid": "6032935cc65d52cd85167dba78729492",
+                "expression": "min(/Cisco ASR1001-X BRAS - AJ Network/asr.optics.power[{#SNMPINDEX}],3m)>=last(/Cisco ASR1001-X BRAS - AJ Network/asr.optics.crithi[{#SNMPINDEX}]) and nodata(/Cisco ASR1001-X BRAS - AJ Network/asr.optics.crithi[{#SNMPINDEX}],30m)=0 and last(/Cisco ASR1001-X BRAS - AJ Network/asr.optics.status[{#SNMPINDEX}])=1 and last(/Cisco ASR1001-X BRAS - AJ Network/asr.optics.oper[{#SNMPINDEX}])=1 and last(/Cisco ASR1001-X BRAS - AJ Network/asr.optics.admin[{#SNMPINDEX}])=1 and nodata(/Cisco ASR1001-X BRAS - AJ Network/asr.optics.power[{#SNMPINDEX}],3m)=0 and nodata(/Cisco ASR1001-X BRAS - AJ Network/asr.optics.status[{#SNMPINDEX}],3m)=0 and nodata(/Cisco ASR1001-X BRAS - AJ Network/asr.optics.oper[{#SNMPINDEX}],3m)=0 and count(/Cisco ASR1001-X BRAS - AJ Network/asr.optics.power[{#SNMPINDEX}],3m)>=3",
+                "name": "Interface {#IFNAME}: SFP {#DIR} sinal alto CRÍTICO",
+                "priority": "HIGH",
+                "description": "Limite obtido do SFP via CISCO-ENTITY-SENSOR-MIB. Só avalia com sensor válido e porta UP; porta DOWN tem alerta próprio.",
+                "dependencies": [
+                  {
+                    "name": "Cisco: indisponível por ICMP",
+                    "expression": "max(/Cisco ASR1001-X BRAS - AJ Network/icmpping,3m)=0"
+                  },
+                  {
+                    "name": "Cisco: sem coleta SNMP há 5 minutos",
+                    "expression": "nodata(/Cisco ASR1001-X BRAS - AJ Network/asr.system.uptime,5m)=1"
+                  }
+                ],
+                "tags": [
+                  {
+                    "tag": "component",
+                    "value": "optics"
+                  },
+                  {
+                    "tag": "direction",
+                    "value": "{#DIR}"
+                  },
+                  {
+                    "tag": "interface",
+                    "value": "{#IFNAME}"
+                  }
+                ]
+              },
+              {
+                "uuid": "711156289780576ca2917c9fe56d40a2",
+                "expression": "max(/Cisco ASR1001-X BRAS - AJ Network/asr.optics.power[{#SNMPINDEX}],3m)<=last(/Cisco ASR1001-X BRAS - AJ Network/asr.optics.warnlo[{#SNMPINDEX}]) and nodata(/Cisco ASR1001-X BRAS - AJ Network/asr.optics.warnlo[{#SNMPINDEX}],30m)=0 and last(/Cisco ASR1001-X BRAS - AJ Network/asr.optics.status[{#SNMPINDEX}])=1 and last(/Cisco ASR1001-X BRAS - AJ Network/asr.optics.oper[{#SNMPINDEX}])=1 and last(/Cisco ASR1001-X BRAS - AJ Network/asr.optics.admin[{#SNMPINDEX}])=1 and nodata(/Cisco ASR1001-X BRAS - AJ Network/asr.optics.power[{#SNMPINDEX}],3m)=0 and nodata(/Cisco ASR1001-X BRAS - AJ Network/asr.optics.status[{#SNMPINDEX}],3m)=0 and nodata(/Cisco ASR1001-X BRAS - AJ Network/asr.optics.oper[{#SNMPINDEX}],3m)=0 and count(/Cisco ASR1001-X BRAS - AJ Network/asr.optics.power[{#SNMPINDEX}],3m)>=3",
+                "name": "Interface {#IFNAME}: SFP {#DIR} sinal baixo (aviso)",
+                "priority": "WARNING",
+                "description": "Limite obtido do SFP via CISCO-ENTITY-SENSOR-MIB. Só avalia com sensor válido e porta UP; porta DOWN tem alerta próprio.",
+                "dependencies": [
+                  {
+                    "name": "Cisco: indisponível por ICMP",
+                    "expression": "max(/Cisco ASR1001-X BRAS - AJ Network/icmpping,3m)=0"
+                  },
+                  {
+                    "name": "Cisco: sem coleta SNMP há 5 minutos",
+                    "expression": "nodata(/Cisco ASR1001-X BRAS - AJ Network/asr.system.uptime,5m)=1"
+                  },
+                  {
+                    "name": "Interface {#IFNAME}: SFP {#DIR} sinal baixo CRÍTICO",
+                    "expression": "max(/Cisco ASR1001-X BRAS - AJ Network/asr.optics.power[{#SNMPINDEX}],3m)<=last(/Cisco ASR1001-X BRAS - AJ Network/asr.optics.critlo[{#SNMPINDEX}]) and nodata(/Cisco ASR1001-X BRAS - AJ Network/asr.optics.critlo[{#SNMPINDEX}],30m)=0 and last(/Cisco ASR1001-X BRAS - AJ Network/asr.optics.status[{#SNMPINDEX}])=1 and last(/Cisco ASR1001-X BRAS - AJ Network/asr.optics.oper[{#SNMPINDEX}])=1 and last(/Cisco ASR1001-X BRAS - AJ Network/asr.optics.admin[{#SNMPINDEX}])=1 and nodata(/Cisco ASR1001-X BRAS - AJ Network/asr.optics.power[{#SNMPINDEX}],3m)=0 and nodata(/Cisco ASR1001-X BRAS - AJ Network/asr.optics.status[{#SNMPINDEX}],3m)=0 and nodata(/Cisco ASR1001-X BRAS - AJ Network/asr.optics.oper[{#SNMPINDEX}],3m)=0 and count(/Cisco ASR1001-X BRAS - AJ Network/asr.optics.power[{#SNMPINDEX}],3m)>=3"
+                  }
+                ],
+                "tags": [
+                  {
+                    "tag": "component",
+                    "value": "optics"
+                  },
+                  {
+                    "tag": "direction",
+                    "value": "{#DIR}"
+                  },
+                  {
+                    "tag": "interface",
+                    "value": "{#IFNAME}"
+                  }
+                ]
+              },
+              {
+                "uuid": "ffd9d4de1ec654c59ab0f5e2f4d497d4",
+                "expression": "max(/Cisco ASR1001-X BRAS - AJ Network/asr.optics.power[{#SNMPINDEX}],3m)<=last(/Cisco ASR1001-X BRAS - AJ Network/asr.optics.critlo[{#SNMPINDEX}]) and nodata(/Cisco ASR1001-X BRAS - AJ Network/asr.optics.critlo[{#SNMPINDEX}],30m)=0 and last(/Cisco ASR1001-X BRAS - AJ Network/asr.optics.status[{#SNMPINDEX}])=1 and last(/Cisco ASR1001-X BRAS - AJ Network/asr.optics.oper[{#SNMPINDEX}])=1 and last(/Cisco ASR1001-X BRAS - AJ Network/asr.optics.admin[{#SNMPINDEX}])=1 and nodata(/Cisco ASR1001-X BRAS - AJ Network/asr.optics.power[{#SNMPINDEX}],3m)=0 and nodata(/Cisco ASR1001-X BRAS - AJ Network/asr.optics.status[{#SNMPINDEX}],3m)=0 and nodata(/Cisco ASR1001-X BRAS - AJ Network/asr.optics.oper[{#SNMPINDEX}],3m)=0 and count(/Cisco ASR1001-X BRAS - AJ Network/asr.optics.power[{#SNMPINDEX}],3m)>=3",
+                "name": "Interface {#IFNAME}: SFP {#DIR} sinal baixo CRÍTICO",
+                "priority": "HIGH",
+                "description": "Limite obtido do SFP via CISCO-ENTITY-SENSOR-MIB. Só avalia com sensor válido e porta UP; porta DOWN tem alerta próprio.",
+                "dependencies": [
+                  {
+                    "name": "Cisco: indisponível por ICMP",
+                    "expression": "max(/Cisco ASR1001-X BRAS - AJ Network/icmpping,3m)=0"
+                  },
+                  {
+                    "name": "Cisco: sem coleta SNMP há 5 minutos",
+                    "expression": "nodata(/Cisco ASR1001-X BRAS - AJ Network/asr.system.uptime,5m)=1"
+                  }
+                ],
+                "tags": [
+                  {
+                    "tag": "component",
+                    "value": "optics"
+                  },
+                  {
+                    "tag": "direction",
+                    "value": "{#DIR}"
+                  },
+                  {
+                    "tag": "interface",
+                    "value": "{#IFNAME}"
+                  }
+                ]
+              }
+            ],
+            "preprocessing": [
+              {
+                "type": "SNMP_WALK_TO_JSON",
+                "parameters": [
+                  "{#NAME}",
+                  "1.3.6.1.2.1.47.1.1.1.1.7",
+                  "0",
+                  "{#PARENT}",
+                  "1.3.6.1.2.1.47.1.1.1.1.4",
+                  "0",
+                  "{#MAP}",
+                  "1.3.6.1.2.1.47.1.3.2.1.2",
+                  "0",
+                  "{#IFNAME}",
+                  "1.3.6.1.2.1.31.1.1.1.1",
+                  "0",
+                  "{#TYPE}",
+                  "1.3.6.1.4.1.9.9.91.1.1.1.1.1",
+                  "0",
+                  "{#SCALE}",
+                  "1.3.6.1.4.1.9.9.91.1.1.1.1.2",
+                  "0",
+                  "{#PREC}",
+                  "1.3.6.1.4.1.9.9.91.1.1.1.1.3",
+                  "0",
+                  "{#SEV}",
+                  "1.3.6.1.4.1.9.9.91.1.2.1.1.2",
+                  "0",
+                  "{#REL}",
+                  "1.3.6.1.4.1.9.9.91.1.2.1.1.3",
+                  "0"
+                ]
+              },
+              {
+                "type": "JAVASCRIPT",
+                "parameters": [
+                  "var rows=JSON.parse(value), by={}, ports={}, out=[];\nrows.forEach(function(r){by[String(r['{#SNMPINDEX}'])]=r;});\nrows.forEach(function(r){\n  var map=r['{#MAP}']; if(!map)return;\n  var m=String(map).match(/(?:^|\\.)1\\.3\\.6\\.1\\.2\\.1\\.2\\.2\\.1\\.1\\.(\\d+)$/);\n  var entity=by[String(r['{#SNMPINDEX}']).split('.')[0]];\n  if(m&&entity&&entity['{#PARENT}'])ports[String(entity['{#PARENT}'])]=m[1];\n});\nrows.forEach(function(r){\n  if(String(r['{#TYPE}'])!=='14')return;\n  var m=String(r['{#NAME}']).match(/\\b(Rx|Tx) Power Sensor/i);if(!m)return;\n  var idx=String(r['{#SNMPINDEX}']), ii=ports[String(r['{#PARENT}'])];\n  if(!ii||!by[ii]||!by[ii]['{#IFNAME}'])return;\n  var o={'{#SNMPINDEX}':idx,'{#IFINDEX}':ii,'{#IFNAME}':by[ii]['{#IFNAME}'],'{#DIR}':m[1].toUpperCase(),'{#SCALE}':r['{#SCALE}'],'{#PREC}':r['{#PREC}']};\n  rows.forEach(function(t){\n    var ti=String(t['{#SNMPINDEX}']).split('.');if(ti.length!==2||ti[0]!==idx)return;\n    var sev=Number(t['{#SEV}']),rel=Number(t['{#REL}']);\n    if((sev===10||sev===30)&&(rel===2||rel===4))o['{#'+(sev===10?'WARN':'CRIT')+(rel===4?'HI':'LO')+'}']=ti[1];\n  });\n  if(['{#WARNHI}','{#WARNLO}','{#CRITHI}','{#CRITLO}','{#SCALE}','{#PREC}'].every(function(k){return o[k]!==undefined;}))out.push(o);\n});\nreturn JSON.stringify(out);\n"
+                ]
+              }
+            ]
+          },
+          {
+            "uuid": "0213e29f6557561982518548c4de1e78",
+            "name": "Sensores de temperatura",
+            "type": "SNMP_AGENT",
+            "snmp_oid": "walk[1.3.6.1.2.1.47.1.1.1.1.7,1.3.6.1.4.1.9.9.91.1.1.1.1.1,1.3.6.1.4.1.9.9.91.1.1.1.1.2,1.3.6.1.4.1.9.9.91.1.1.1.1.3,1.3.6.1.4.1.9.9.91.1.2.1.1.2,1.3.6.1.4.1.9.9.91.1.2.1.1.3,1.3.6.1.4.1.9.9.91.1.2.1.1.4]",
+            "key": "asr.sensor.discovery[8]",
+            "delay": "1h",
+            "filter": {
+              "conditions": [
+                {
+                  "macro": "{#SENSOR.TYPE}",
+                  "value": "^8$"
+                }
+              ]
+            },
+            "item_prototypes": [
+              {
+                "uuid": "97bc63510f99534aa875edfe107c1b07",
+                "name": "{#SENSOR.NAME}: Estado de leitura",
+                "type": "SNMP_AGENT",
+                "snmp_oid": "get[1.3.6.1.4.1.9.9.91.1.1.1.1.5.{#SNMPINDEX}]",
+                "key": "asr.sensor.status[8,{#SNMPINDEX}]",
+                "history": "7d",
+                "trends": "90d",
+                "tags": [
+                  {
+                    "tag": "component",
+                    "value": "sensor"
+                  }
+                ],
+                "trigger_prototypes": [
+                  {
+                    "uuid": "fd726b75a7085f0981f42d06d321827c",
+                    "expression": "min(/Cisco ASR1001-X BRAS - AJ Network/asr.sensor.status[8,{#SNMPINDEX}],3m)>1 and count(/Cisco ASR1001-X BRAS - AJ Network/asr.sensor.status[8,{#SNMPINDEX}],3m)>=3 and nodata(/Cisco ASR1001-X BRAS - AJ Network/asr.sensor.status[8,{#SNMPINDEX}],3m)=0",
+                    "name": "{#SENSOR.NAME}: sensor temperatura sem leitura confiável",
+                    "priority": "WARNING",
+                    "description": "2 indisponível, 3 não operacional. Não tratar ausência de leitura como zero.",
+                    "dependencies": [
+                      {
+                        "name": "Cisco: indisponível por ICMP",
+                        "expression": "max(/Cisco ASR1001-X BRAS - AJ Network/icmpping,3m)=0"
+                      },
+                      {
+                        "name": "Cisco: sem coleta SNMP há 5 minutos",
+                        "expression": "nodata(/Cisco ASR1001-X BRAS - AJ Network/asr.system.uptime,5m)=1"
+                      }
+                    ],
+                    "tags": [
+                      {
+                        "tag": "scope",
+                        "value": "availability"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "uuid": "93648912d6ea5f6fa31da4c17905aa45",
+                "name": "{#SENSOR.NAME}: Valor",
+                "type": "SNMP_AGENT",
+                "snmp_oid": "get[1.3.6.1.4.1.9.9.91.1.1.1.1.4.{#SNMPINDEX}]",
+                "key": "asr.sensor.value[8,{#SNMPINDEX}]",
+                "history": "7d",
+                "value_type": "FLOAT",
+                "trends": "90d",
+                "units": "°C",
+                "preprocessing": [
+                  {
+                    "type": "JAVASCRIPT",
+                    "parameters": [
+                      "return Number(value)*Math.pow(10,({#SENSOR.SCALE}-9)*3-{#SENSOR.PRECISION});"
+                    ]
+                  }
+                ],
+                "tags": [
+                  {
+                    "tag": "component",
+                    "value": "sensor"
+                  }
+                ]
+              }
+            ],
+            "trigger_prototypes": [
+              {
+                "uuid": "3784546c09a553aa853482fb11fffadc",
+                "expression": "min(/Cisco ASR1001-X BRAS - AJ Network/asr.sensor.value[8,{#SNMPINDEX}],3m)>={#TEMP.CRIT} and count(/Cisco ASR1001-X BRAS - AJ Network/asr.sensor.value[8,{#SNMPINDEX}],3m)>=3 and last(/Cisco ASR1001-X BRAS - AJ Network/asr.sensor.status[8,{#SNMPINDEX}])=1 and nodata(/Cisco ASR1001-X BRAS - AJ Network/asr.sensor.status[8,{#SNMPINDEX}],3m)=0 and nodata(/Cisco ASR1001-X BRAS - AJ Network/asr.sensor.value[8,{#SNMPINDEX}],3m)=0",
+                "recovery_mode": "RECOVERY_EXPRESSION",
+                "recovery_expression": "last(/Cisco ASR1001-X BRAS - AJ Network/asr.sensor.value[8,{#SNMPINDEX}])<{#TEMP.CRIT}-2",
+                "name": "{#SENSOR.NAME}: temperatura CRÍTICA",
+                "priority": "HIGH",
+                "description": "Limite crítico publicado pelo próprio sensor, em Celsius.",
+                "dependencies": [
+                  {
+                    "name": "Cisco: indisponível por ICMP",
+                    "expression": "max(/Cisco ASR1001-X BRAS - AJ Network/icmpping,3m)=0"
+                  },
+                  {
+                    "name": "Cisco: sem coleta SNMP há 5 minutos",
+                    "expression": "nodata(/Cisco ASR1001-X BRAS - AJ Network/asr.system.uptime,5m)=1"
+                  }
+                ],
+                "tags": [
+                  {
+                    "tag": "scope",
+                    "value": "availability"
+                  }
+                ]
+              },
+              {
+                "uuid": "48ae69fa555f5ed1bc519de8d152ed1d",
+                "expression": "min(/Cisco ASR1001-X BRAS - AJ Network/asr.sensor.value[8,{#SNMPINDEX}],5m)>={#TEMP.WARN} and count(/Cisco ASR1001-X BRAS - AJ Network/asr.sensor.value[8,{#SNMPINDEX}],5m)>=3 and last(/Cisco ASR1001-X BRAS - AJ Network/asr.sensor.status[8,{#SNMPINDEX}])=1 and nodata(/Cisco ASR1001-X BRAS - AJ Network/asr.sensor.status[8,{#SNMPINDEX}],3m)=0 and nodata(/Cisco ASR1001-X BRAS - AJ Network/asr.sensor.value[8,{#SNMPINDEX}],3m)=0",
+                "recovery_mode": "RECOVERY_EXPRESSION",
+                "recovery_expression": "last(/Cisco ASR1001-X BRAS - AJ Network/asr.sensor.value[8,{#SNMPINDEX}])<{#TEMP.WARN}-2",
+                "name": "{#SENSOR.NAME}: temperatura elevada",
+                "priority": "WARNING",
+                "description": "Limite de aviso publicado pelo próprio sensor. Recupera com margem de 2 graus.",
+                "dependencies": [
+                  {
+                    "name": "Cisco: indisponível por ICMP",
+                    "expression": "max(/Cisco ASR1001-X BRAS - AJ Network/icmpping,3m)=0"
+                  },
+                  {
+                    "name": "Cisco: sem coleta SNMP há 5 minutos",
+                    "expression": "nodata(/Cisco ASR1001-X BRAS - AJ Network/asr.system.uptime,5m)=1"
+                  },
+                  {
+                    "name": "{#SENSOR.NAME}: temperatura CRÍTICA",
+                    "expression": "min(/Cisco ASR1001-X BRAS - AJ Network/asr.sensor.value[8,{#SNMPINDEX}],3m)>={#TEMP.CRIT} and count(/Cisco ASR1001-X BRAS - AJ Network/asr.sensor.value[8,{#SNMPINDEX}],3m)>=3 and last(/Cisco ASR1001-X BRAS - AJ Network/asr.sensor.status[8,{#SNMPINDEX}])=1 and nodata(/Cisco ASR1001-X BRAS - AJ Network/asr.sensor.status[8,{#SNMPINDEX}],3m)=0 and nodata(/Cisco ASR1001-X BRAS - AJ Network/asr.sensor.value[8,{#SNMPINDEX}],3m)=0",
+                    "recovery_expression": "last(/Cisco ASR1001-X BRAS - AJ Network/asr.sensor.value[8,{#SNMPINDEX}])<{#TEMP.CRIT}-2"
+                  }
+                ],
+                "tags": [
+                  {
+                    "tag": "scope",
+                    "value": "availability"
+                  }
+                ]
+              }
+            ],
+            "preprocessing": [
+              {
+                "type": "SNMP_WALK_TO_JSON",
+                "parameters": [
+                  "{#SENSOR.NAME}",
+                  "1.3.6.1.2.1.47.1.1.1.1.7",
+                  "0",
+                  "{#SENSOR.TYPE}",
+                  "1.3.6.1.4.1.9.9.91.1.1.1.1.1",
+                  "0",
+                  "{#SENSOR.SCALE}",
+                  "1.3.6.1.4.1.9.9.91.1.1.1.1.2",
+                  "0",
+                  "{#SENSOR.PRECISION}",
+                  "1.3.6.1.4.1.9.9.91.1.1.1.1.3",
+                  "0",
+                  "{#SEV}",
+                  "1.3.6.1.4.1.9.9.91.1.2.1.1.2",
+                  "0",
+                  "{#REL}",
+                  "1.3.6.1.4.1.9.9.91.1.2.1.1.3",
+                  "0",
+                  "{#LIMIT}",
+                  "1.3.6.1.4.1.9.9.91.1.2.1.1.4",
+                  "0"
+                ]
+              },
+              {
+                "type": "JAVASCRIPT",
+                "parameters": [
+                  "var rows=JSON.parse(value),out=[];\nrows.forEach(function(r){\n if(String(r['{#SENSOR.TYPE}'])!=='8'||r['{#SENSOR.SCALE}']===undefined||r['{#SENSOR.PRECISION}']===undefined)return;\n var idx=String(r['{#SNMPINDEX}']),factor=Math.pow(10,(Number(r['{#SENSOR.SCALE}'])-9)*3-Math.max(0,Number(r['{#SENSOR.PRECISION}'])));\n rows.forEach(function(t){var ti=String(t['{#SNMPINDEX}']).split('.');\n  if(ti.length!==2||ti[0]!==idx||Number(t['{#REL}'])!==4)return;\n  if(Number(t['{#SEV}'])===10)r['{#TEMP.WARN}']=Number(t['{#LIMIT}'])*factor;\n  if(Number(t['{#SEV}'])===30)r['{#TEMP.CRIT}']=Number(t['{#LIMIT}'])*factor;\n });\n if(r['{#TEMP.WARN}']===undefined)r['{#TEMP.WARN}']='{$ASR.TEMP.WARN}';\n if(r['{#TEMP.CRIT}']===undefined)r['{#TEMP.CRIT}']='{$ASR.TEMP.CRIT}';\n out.push(r);\n});\nreturn JSON.stringify(out);\n"
+                ]
+              }
+            ]
+          },
+          {
+            "uuid": "25708caebbc35217881aee75415f6651",
+            "name": "Sensores de ventilação",
+            "type": "SNMP_AGENT",
+            "snmp_oid": "walk[1.3.6.1.2.1.47.1.1.1.1.7,1.3.6.1.4.1.9.9.91.1.1.1.1.1,1.3.6.1.4.1.9.9.91.1.1.1.1.2,1.3.6.1.4.1.9.9.91.1.1.1.1.3]",
+            "key": "asr.sensor.discovery[10]",
+            "delay": "1h",
+            "filter": {
+              "conditions": [
+                {
+                  "macro": "{#SENSOR.TYPE}",
+                  "value": "^10$"
+                }
+              ]
+            },
+            "item_prototypes": [
+              {
+                "uuid": "b390af6f4ae45e0092f177c61e262ca5",
+                "name": "{#SENSOR.NAME}: Estado de leitura",
+                "type": "SNMP_AGENT",
+                "snmp_oid": "get[1.3.6.1.4.1.9.9.91.1.1.1.1.5.{#SNMPINDEX}]",
+                "key": "asr.sensor.status[10,{#SNMPINDEX}]",
+                "history": "7d",
+                "trends": "90d",
+                "tags": [
+                  {
+                    "tag": "component",
+                    "value": "sensor"
+                  }
+                ],
+                "trigger_prototypes": [
+                  {
+                    "uuid": "40f26e0bf72d59dbb41615c848fb6ed3",
+                    "expression": "min(/Cisco ASR1001-X BRAS - AJ Network/asr.sensor.status[10,{#SNMPINDEX}],3m)>1 and count(/Cisco ASR1001-X BRAS - AJ Network/asr.sensor.status[10,{#SNMPINDEX}],3m)>=3 and nodata(/Cisco ASR1001-X BRAS - AJ Network/asr.sensor.status[10,{#SNMPINDEX}],3m)=0",
+                    "name": "{#SENSOR.NAME}: sensor ventilação sem leitura confiável",
+                    "priority": "WARNING",
+                    "description": "2 indisponível, 3 não operacional. Não tratar ausência de leitura como zero.",
+                    "dependencies": [
+                      {
+                        "name": "Cisco: indisponível por ICMP",
+                        "expression": "max(/Cisco ASR1001-X BRAS - AJ Network/icmpping,3m)=0"
+                      },
+                      {
+                        "name": "Cisco: sem coleta SNMP há 5 minutos",
+                        "expression": "nodata(/Cisco ASR1001-X BRAS - AJ Network/asr.system.uptime,5m)=1"
+                      }
+                    ],
+                    "tags": [
+                      {
+                        "tag": "scope",
+                        "value": "availability"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "uuid": "cc2fbdd72e195b2fb884eff9f723b568",
+                "name": "{#SENSOR.NAME}: Valor",
+                "type": "SNMP_AGENT",
+                "snmp_oid": "get[1.3.6.1.4.1.9.9.91.1.1.1.1.4.{#SNMPINDEX}]",
+                "key": "asr.sensor.value[10,{#SNMPINDEX}]",
+                "history": "7d",
+                "value_type": "FLOAT",
+                "trends": "90d",
+                "units": "rpm",
+                "preprocessing": [
+                  {
+                    "type": "JAVASCRIPT",
+                    "parameters": [
+                      "return Number(value)*Math.pow(10,({#SENSOR.SCALE}-9)*3-{#SENSOR.PRECISION});"
+                    ]
+                  }
+                ],
+                "tags": [
+                  {
+                    "tag": "component",
+                    "value": "sensor"
+                  }
+                ]
+              }
+            ],
+            "trigger_prototypes": [
+              {
+                "uuid": "a9311806c5b25962af2378fb75a04803",
+                "expression": "max(/Cisco ASR1001-X BRAS - AJ Network/asr.sensor.value[10,{#SNMPINDEX}],3m)=0 and count(/Cisco ASR1001-X BRAS - AJ Network/asr.sensor.value[10,{#SNMPINDEX}],3m)>=3 and last(/Cisco ASR1001-X BRAS - AJ Network/asr.sensor.status[10,{#SNMPINDEX}])=1 and nodata(/Cisco ASR1001-X BRAS - AJ Network/asr.sensor.value[10,{#SNMPINDEX}],3m)=0",
+                "name": "{#SENSOR.NAME}: ventilador parado (0 RPM)",
+                "priority": "AVERAGE",
+                "description": "Aplicável somente quando o equipamento publica sensor RPM. Estado físico é monitorado separadamente.",
+                "dependencies": [
+                  {
+                    "name": "Cisco: indisponível por ICMP",
+                    "expression": "max(/Cisco ASR1001-X BRAS - AJ Network/icmpping,3m)=0"
+                  },
+                  {
+                    "name": "Cisco: sem coleta SNMP há 5 minutos",
+                    "expression": "nodata(/Cisco ASR1001-X BRAS - AJ Network/asr.system.uptime,5m)=1"
+                  }
+                ],
+                "tags": [
+                  {
+                    "tag": "scope",
+                    "value": "availability"
+                  }
+                ]
+              }
+            ],
+            "preprocessing": [
+              {
+                "type": "SNMP_WALK_TO_JSON",
+                "parameters": [
+                  "{#SENSOR.NAME}",
+                  "1.3.6.1.2.1.47.1.1.1.1.7",
+                  "0",
+                  "{#SENSOR.TYPE}",
+                  "1.3.6.1.4.1.9.9.91.1.1.1.1.1",
+                  "0",
+                  "{#SENSOR.SCALE}",
+                  "1.3.6.1.4.1.9.9.91.1.1.1.1.2",
+                  "0",
+                  "{#SENSOR.PRECISION}",
+                  "1.3.6.1.4.1.9.9.91.1.1.1.1.3",
+                  "0"
+                ]
+              },
+              {
+                "type": "JAVASCRIPT",
+                "parameters": [
+                  "var a=JSON.parse(value); var required=[\"{#SENSOR.TYPE}\", \"{#SENSOR.SCALE}\", \"{#SENSOR.PRECISION}\"]; return JSON.stringify(a.filter(function(r){return required.every(function(k){return r[k]!==undefined;});}));"
+                ]
+              }
+            ]
+          },
+          {
+            "uuid": "f651960f1b4752e0be99c58de1e7c998",
+            "name": "PPPoE: descoberta de VLANs observadas",
+            "type": "DEPENDENT",
+            "key": "asr.vlan.discovery",
+            "lifetime": "30d",
+            "item_prototypes": [
+              {
+                "uuid": "f0ddd3aa9fa458d4b5ad8f316bcf42ee",
+                "name": "VLAN {#VLANID} · {#PORT}: clientes PPPoE",
+                "type": "DEPENDENT",
+                "key": "asr.vlan.online[{#GROUP}]",
+                "history": "30d",
+                "preprocessing": [
+                  {
+                    "type": "JAVASCRIPT",
+                    "parameters": [
+                      "var a=JSON.parse(value).groups;for(var i=0;i<a.length;i++){if(a[i].id===\"{#GROUP}\")return a[i].online;}return 0;"
+                    ]
+                  }
+                ],
+                "master_item": {
+                  "key": "asr.vlan.snapshot"
+                },
+                "tags": [
+                  {
+                    "tag": "component",
+                    "value": "vlan"
+                  },
+                  {
+                    "tag": "port",
+                    "value": "{#PORT}"
+                  },
+                  {
+                    "tag": "vlan",
+                    "value": "{#VLANID}"
+                  }
+                ],
+                "trigger_prototypes": [
+                  {
+                    "uuid": "a19c6022c0e35f26996d47a83136a993",
+                    "expression": "count(/Cisco ASR1001-X BRAS - AJ Network/asr.vlan.online[{#GROUP}],30m:now-5m)>=10 and count(/Cisco ASR1001-X BRAS - AJ Network/asr.vlan.online[{#GROUP}],3m)>=3 and nodata(/Cisco ASR1001-X BRAS - AJ Network/asr.vlan.online[{#GROUP}],3m)=0 and max(/Cisco ASR1001-X BRAS - AJ Network/asr.vlan.online[{#GROUP}],3m)<=avg(/Cisco ASR1001-X BRAS - AJ Network/asr.vlan.online[{#GROUP}],30m:now-5m)*0.8 and (avg(/Cisco ASR1001-X BRAS - AJ Network/asr.vlan.online[{#GROUP}],30m:now-5m)-max(/Cisco ASR1001-X BRAS - AJ Network/asr.vlan.online[{#GROUP}],3m)>=20 or (max(/Cisco ASR1001-X BRAS - AJ Network/asr.vlan.online[{#GROUP}],3m)=0 and avg(/Cisco ASR1001-X BRAS - AJ Network/asr.vlan.online[{#GROUP}],30m:now-5m)>=1))",
+                    "name": "VLAN {#VLANID} · {#PORT}: queda de clientes PPPoE",
+                    "priority": "AVERAGE",
+                    "description": "Queda >=20% e >=20 clientes, ou queda total, persistente por 3 amostras. Referência: média dos 30 minutos anteriores à janela recente de 5 minutos; requer 10 amostras. Apenas snapshots SNMP com total consistente. Não equivale ao coletor de baseline persistente do Huawei.",
+                    "tags": [
+                      {
+                        "tag": "component",
+                        "value": "vlan"
+                      },
+                      {
+                        "tag": "vlan",
+                        "value": "{#VLANID}"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "master_item": {
+              "key": "asr.vlan.snapshot"
+            },
+            "preprocessing": [
+              {
+                "type": "JAVASCRIPT",
+                "parameters": [
+                  "return JSON.stringify(JSON.parse(value).groups.map(function(g){return {\"{#VLANID}\":g.vlan,\"{#PORT}\":g.port,\"{#GROUP}\":g.id};}));"
+                ]
+              }
+            ]
+          }
+        ],
+        "macros": [
+          {
+            "macro": "{$ASR.CPU.INDEX}",
+            "value": "7",
+            "description": "Valor do perfil ASR1001-X validado; confirmar índice via SNMP no equipamento de destino."
+          },
+          {
+            "macro": "{$ASR.CPU.WARN}",
+            "value": "85"
+          },
+          {
+            "macro": "{$ASR.IF.CONTROL}",
+            "value": "1",
+            "description": "Usar contexto por interface =0 somente para portas intencionalmente não monitoradas."
+          },
+          {
+            "macro": "{$ASR.IF.MATCHES}",
+            "value": "^(Te|Gi|Lo)[0-9].*"
+          },
+          {
+            "macro": "{$ASR.IF.MIN.SPEED}",
+            "value": "0",
+            "description": "Velocidade mínima esperada em bps, por contexto de interface. Zero desabilita o piso; queda de velocidade continua monitorada."
+          },
+          {
+            "macro": "{$ASR.MEMORY.WARN}",
+            "value": "90"
+          },
+          {
+            "macro": "{$ASR.POOL.FREE.MIN}",
+            "value": "50"
+          },
+          {
+            "macro": "{$ASR.POOL.INDEX}",
+            "value": "0",
+            "description": "OBRIGATÓRIO: substituir pelo índice real de cIpLocalPoolFreeAddrs/cIpLocalPoolInUseAddrs. Zero é somente placeholder; não identifica um pool válido."
+          },
+          {
+            "macro": "{$ASR.QFP.INDEX}",
+            "value": "9026",
+            "description": "Valor do perfil ASR1001-X validado; confirmar índice via SNMP no equipamento de destino."
+          },
+          {
+            "macro": "{$ASR.QFP.WARN}",
+            "value": "85"
+          },
+          {
+            "macro": "{$ASR.TEMP.CRIT}",
+            "value": "90",
+            "description": "Fallback em Celsius apenas quando o sensor não publica limite crítico."
+          },
+          {
+            "macro": "{$ASR.TEMP.WARN}",
+            "value": "75"
+          }
+        ]
+      }
+    ],
+    "triggers": [
+      {
+        "uuid": "2e6cd170c6405405aaa18708a41970fc",
+        "expression": "max(/Cisco ASR1001-X BRAS - AJ Network/asr.pppoe.active,3m)=0 and last(/Cisco ASR1001-X BRAS - AJ Network/icmpping)=1",
+        "name": "Cisco: nenhuma sessão PPPoE por 3 minutos",
+        "priority": "HIGH"
+      }
+    ]
+  }
+}

@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.env
+*.pem
+*.key
+work/
+outputs/
+*-private.json
+*-live.json
+validacao-*.json

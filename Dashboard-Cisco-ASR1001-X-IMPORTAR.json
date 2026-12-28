@@ -1,0 +1,4344 @@
+{
+  "id": null,
+  "uid": "cisco-asr1001x-import",
+  "title": "BRAS Cisco ASR1001-X · AJ Network",
+  "tags": [
+    "Cisco",
+    "ASR1001-X",
+    "BRAS",
+    "AJ Network"
+  ],
+  "timezone": "America/Sao_Paulo",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "1m",
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "editable": true,
+  "panels": [
+    {
+      "id": 1,
+      "title": "",
+      "description": "",
+      "type": "text",
+      "options": {
+        "code": {
+          "language": "plaintext",
+          "showLineNumbers": false,
+          "showMiniMap": false
+        },
+        "content": "**AJ NETWORK / BRAS CISCO ASR1001-X** — Clientes, capacidade e saúde do concentrador",
+        "mode": "markdown"
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "transparent": true,
+      "datasource": {
+        "type": "mysql",
+        "uid": "${DS_MYSQL}"
+      },
+      "targets": [],
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 2
+      }
+    },
+    {
+      "id": 3,
+      "title": "Uptime",
+      "description": "Uptime do agente SNMP; reinício do agente também pode zerar este contador.",
+      "type": "orchestracities-iconstat-panel",
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "icon": "clock",
+        "iconPosition": "content",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "prefix": "",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "subtitle": "",
+        "suffix": "",
+        "text": {},
+        "textMode": "value",
+        "wideLayout": true
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "dtdhms",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": 0,
+                "color": "green"
+              }
+            ]
+          },
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#2DD4BF"
+          },
+          "noValue": "Sem coleta",
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "Sem coleta",
+                  "color": "gray"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "transparent": false,
+      "datasource": {
+        "type": "mysql",
+        "uid": "${DS_MYSQL}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "${DS_MYSQL}"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT value AS `Uptime` FROM (SELECT i.itemid,i.key_,i.name,CASE WHEN COALESCE(r.state,0)=0 THEN CASE i.value_type WHEN 3 THEN (SELECT h.value FROM history_uint h WHERE h.itemid=i.itemid AND h.clock>=UNIX_TIMESTAMP()-300 ORDER BY h.clock DESC LIMIT 1) WHEN 0 THEN (SELECT h.value FROM history h WHERE h.itemid=i.itemid AND h.clock>=UNIX_TIMESTAMP()-300 ORDER BY h.clock DESC LIMIT 1) END END AS value FROM items i LEFT JOIN item_rtdata r ON r.itemid=i.itemid WHERE i.hostid=CAST(${HostID:sqlstring} AS UNSIGNED) AND i.status=0 AND i.flags<>2 AND (i.key_='asr.system.uptime')) v"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 2,
+        "w": 4,
+        "h": 5
+      }
+    },
+    {
+      "id": 4,
+      "title": "CPU IOS",
+      "description": "",
+      "type": "gauge",
+      "options": {
+        "barShape": "flat",
+        "barWidthFactor": 0.5,
+        "effects": {
+          "barGlow": false,
+          "centerGlow": false,
+          "gradient": false
+        },
+        "endpointMarker": "point",
+        "minVizHeight": 75,
+        "minVizWidth": 75,
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "segmentCount": 1,
+        "segmentSpacing": 0.3,
+        "shape": "gauge",
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true,
+        "sizing": "auto",
+        "sparkline": false,
+        "textMode": "auto"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 0,
+          "min": 0,
+          "max": 100,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": 0,
+                "color": "green"
+              },
+              {
+                "value": 80,
+                "color": "yellow"
+              },
+              {
+                "value": 95,
+                "color": "red"
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "noValue": "Sem coleta",
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "Sem coleta",
+                  "color": "gray"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "transparent": false,
+      "datasource": {
+        "type": "mysql",
+        "uid": "${DS_MYSQL}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "${DS_MYSQL}"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT value AS `CPU` FROM (SELECT i.itemid,i.key_,i.name,CASE WHEN COALESCE(r.state,0)=0 THEN CASE i.value_type WHEN 3 THEN (SELECT h.value FROM history_uint h WHERE h.itemid=i.itemid AND h.clock>=UNIX_TIMESTAMP()-300 ORDER BY h.clock DESC LIMIT 1) WHEN 0 THEN (SELECT h.value FROM history h WHERE h.itemid=i.itemid AND h.clock>=UNIX_TIMESTAMP()-300 ORDER BY h.clock DESC LIMIT 1) END END AS value FROM items i LEFT JOIN item_rtdata r ON r.itemid=i.itemid WHERE i.hostid=CAST(${HostID:sqlstring} AS UNSIGNED) AND i.status=0 AND i.flags<>2 AND (i.key_='asr.cpu.util')) v"
+        }
+      ],
+      "gridPos": {
+        "x": 4,
+        "y": 2,
+        "w": 4,
+        "h": 5
+      }
+    },
+    {
+      "id": 5,
+      "title": "Memória IOS",
+      "description": "",
+      "type": "bargauge",
+      "options": {
+        "displayMode": "basic",
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false
+        },
+        "maxVizHeight": 40,
+        "minVizHeight": 20,
+        "minVizWidth": 8,
+        "namePlacement": "hidden",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showUnfilled": true,
+        "sizing": "auto",
+        "textMode": "auto",
+        "valueMode": "color"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 0,
+          "min": 0,
+          "max": 100,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": 0,
+                "color": "green"
+              },
+              {
+                "value": 90,
+                "color": "yellow"
+              },
+              {
+                "value": 95,
+                "color": "red"
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "noValue": "Sem coleta",
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "Sem coleta",
+                  "color": "gray"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "transparent": false,
+      "datasource": {
+        "type": "mysql",
+        "uid": "${DS_MYSQL}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "${DS_MYSQL}"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT value AS `Memória` FROM (SELECT i.itemid,i.key_,i.name,CASE WHEN COALESCE(r.state,0)=0 THEN CASE i.value_type WHEN 3 THEN (SELECT h.value FROM history_uint h WHERE h.itemid=i.itemid AND h.clock>=UNIX_TIMESTAMP()-300 ORDER BY h.clock DESC LIMIT 1) WHEN 0 THEN (SELECT h.value FROM history h WHERE h.itemid=i.itemid AND h.clock>=UNIX_TIMESTAMP()-300 ORDER BY h.clock DESC LIMIT 1) END END AS value FROM items i LEFT JOIN item_rtdata r ON r.itemid=i.itemid WHERE i.hostid=CAST(${HostID:sqlstring} AS UNSIGNED) AND i.status=0 AND i.flags<>2 AND (i.key_='asr.memory.util')) v"
+        }
+      ],
+      "gridPos": {
+        "x": 8,
+        "y": 2,
+        "w": 4,
+        "h": 5
+      }
+    },
+    {
+      "id": 6,
+      "title": "",
+      "description": "Estado operacional ENTITY-STATE-MIB: habilitado, desabilitado ou desconhecido.",
+      "type": "orchestracities-iconstat-panel",
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "icon": "plug",
+        "iconPosition": "content",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "prefix": "",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "subtitle": "",
+        "suffix": "",
+        "textMode": "value_and_name",
+        "wideLayout": true
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "3": {
+                  "text": "OK",
+                  "color": "green"
+                },
+                "2": {
+                  "text": "Falha",
+                  "color": "red"
+                },
+                "1": {
+                  "text": "Desconhecido",
+                  "color": "gray"
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "Sem coleta",
+                  "color": "gray"
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": 0,
+                "color": "green"
+              }
+            ]
+          },
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#2DD4BF"
+          },
+          "noValue": "Sem coleta"
+        },
+        "overrides": []
+      },
+      "transparent": false,
+      "datasource": {
+        "type": "mysql",
+        "uid": "${DS_MYSQL}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "${DS_MYSQL}"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT MAX(CASE WHEN key_='asr.hardware.oper[13]' THEN value END) AS `Fonte 1`,MAX(CASE WHEN key_='asr.hardware.oper[33]' THEN value END) AS `Fonte 2` FROM (SELECT i.itemid,i.key_,i.name,CASE WHEN COALESCE(r.state,0)=0 THEN CASE i.value_type WHEN 3 THEN (SELECT h.value FROM history_uint h WHERE h.itemid=i.itemid AND h.clock>=UNIX_TIMESTAMP()-300 ORDER BY h.clock DESC LIMIT 1) WHEN 0 THEN (SELECT h.value FROM history h WHERE h.itemid=i.itemid AND h.clock>=UNIX_TIMESTAMP()-300 ORDER BY h.clock DESC LIMIT 1) END END AS value FROM items i LEFT JOIN item_rtdata r ON r.itemid=i.itemid WHERE i.hostid=CAST(${HostID:sqlstring} AS UNSIGNED) AND i.status=0 AND i.flags<>2 AND (i.key_ IN ('asr.hardware.oper[13]','asr.hardware.oper[33]'))) v"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 2,
+        "w": 4,
+        "h": 5
+      }
+    },
+    {
+      "id": 7,
+      "title": "",
+      "description": "Resumo dos seis ventiladores. Só mostra OK quando todos possuem leitura válida e estado operacional.",
+      "type": "orchestracities-iconstat-panel",
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "icon": "fan",
+        "iconPosition": "content",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "prefix": "",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "subtitle": "",
+        "suffix": "",
+        "textMode": "value_and_name",
+        "wideLayout": true
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "3": {
+                  "text": "OK",
+                  "color": "green"
+                },
+                "2": {
+                  "text": "Falha",
+                  "color": "red"
+                },
+                "1": {
+                  "text": "Desconhecido",
+                  "color": "gray"
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "Sem coleta",
+                  "color": "gray"
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": 0,
+                "color": "green"
+              }
+            ]
+          },
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#2DD4BF"
+          },
+          "noValue": "Sem coleta"
+        },
+        "overrides": []
+      },
+      "transparent": false,
+      "datasource": {
+        "type": "mysql",
+        "uid": "${DS_MYSQL}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "${DS_MYSQL}"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT CASE WHEN COUNT(value)=6 THEN CASE WHEN SUM(value=2)>0 THEN 2 WHEN SUM(value=1)>0 THEN 1 ELSE 3 END END AS FAN FROM (SELECT i.itemid,i.key_,i.name,CASE WHEN COALESCE(r.state,0)=0 THEN CASE i.value_type WHEN 3 THEN (SELECT h.value FROM history_uint h WHERE h.itemid=i.itemid AND h.clock>=UNIX_TIMESTAMP()-300 ORDER BY h.clock DESC LIMIT 1) WHEN 0 THEN (SELECT h.value FROM history h WHERE h.itemid=i.itemid AND h.clock>=UNIX_TIMESTAMP()-300 ORDER BY h.clock DESC LIMIT 1) END END AS value FROM items i LEFT JOIN item_rtdata r ON r.itemid=i.itemid WHERE i.hostid=CAST(${HostID:sqlstring} AS UNSIGNED) AND i.status=0 AND i.flags<>2 AND (i.key_ IN ('asr.hardware.oper[14]','asr.hardware.oper[34]','asr.hardware.oper[54]','asr.hardware.oper[55]','asr.hardware.oper[56]','asr.hardware.oper[57]'))) v"
+        }
+      ],
+      "gridPos": {
+        "x": 16,
+        "y": 2,
+        "w": 4,
+        "h": 5
+      }
+    },
+    {
+      "id": 8,
+      "title": "",
+      "description": "Idade da mais antiga entre as amostras de CPU, PPPoE e disponibilidade.",
+      "type": "orchestracities-iconstat-panel",
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "icon": "sync-alt",
+        "iconPosition": "content",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "prefix": "",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "subtitle": "",
+        "suffix": "",
+        "textMode": "value_and_name",
+        "wideLayout": true
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": 0,
+                "color": "green"
+              },
+              {
+                "value": 180,
+                "color": "yellow"
+              },
+              {
+                "value": 300,
+                "color": "red"
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "noValue": "Sem coleta",
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "Sem coleta",
+                  "color": "gray"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "transparent": false,
+      "datasource": {
+        "type": "mysql",
+        "uid": "${DS_MYSQL}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "${DS_MYSQL}"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT CASE WHEN COUNT(clock)=3 THEN UNIX_TIMESTAMP()-MIN(clock) END AS `Idade da coleta` FROM (SELECT (SELECT MAX(h.clock) FROM history_uint h WHERE h.itemid=i.itemid) clock FROM items i WHERE i.hostid=CAST(${HostID:sqlstring} AS UNSIGNED) AND i.status=0 AND i.key_ IN ('asr.cpu.util','asr.pppoe.active','icmpping')) q"
+        }
+      ],
+      "gridPos": {
+        "x": 20,
+        "y": 2,
+        "w": 4,
+        "h": 5
+      }
+    },
+    {
+      "id": 9,
+      "title": "",
+      "description": "Última amostra válida; dados antigos aparecem sem coleta.",
+      "type": "orchestracities-iconstat-panel",
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "icon": "users",
+        "iconPosition": "content",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "prefix": "",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "subtitle": "",
+        "suffix": "",
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": 0,
+                "color": "green"
+              }
+            ]
+          },
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#2DD4BF"
+          },
+          "noValue": "Sem coleta",
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "Sem coleta",
+                  "color": "gray"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "transparent": false,
+      "datasource": {
+        "type": "mysql",
+        "uid": "${DS_MYSQL}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "${DS_MYSQL}"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT value AS `Online · PPPoE` FROM (SELECT i.itemid,i.key_,i.name,CASE WHEN COALESCE(r.state,0)=0 THEN CASE i.value_type WHEN 3 THEN (SELECT h.value FROM history_uint h WHERE h.itemid=i.itemid AND h.clock>=UNIX_TIMESTAMP()-300 ORDER BY h.clock DESC LIMIT 1) WHEN 0 THEN (SELECT h.value FROM history h WHERE h.itemid=i.itemid AND h.clock>=UNIX_TIMESTAMP()-300 ORDER BY h.clock DESC LIMIT 1) END END AS value FROM items i LEFT JOIN item_rtdata r ON r.itemid=i.itemid WHERE i.hostid=CAST(${HostID:sqlstring} AS UNSIGNED) AND i.status=0 AND i.flags<>2 AND (i.key_='asr.pppoe.active')) v"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 7,
+        "w": 4,
+        "h": 5
+      }
+    },
+    {
+      "id": 14,
+      "title": "",
+      "description": "Última amostra válida; dados antigos aparecem sem coleta.",
+      "type": "orchestracities-iconstat-panel",
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "icon": "network-wired",
+        "iconPosition": "content",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "prefix": "",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "subtitle": "",
+        "suffix": "",
+        "textMode": "value_and_name",
+        "wideLayout": true
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": 0,
+                "color": "green"
+              }
+            ]
+          },
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#2DD4BF"
+          },
+          "noValue": "Sem coleta",
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "Sem coleta",
+                  "color": "gray"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "transparent": false,
+      "datasource": {
+        "type": "mysql",
+        "uid": "${DS_MYSQL}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "${DS_MYSQL}"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT value AS `Pico PPPoE` FROM (SELECT i.itemid,i.key_,i.name,CASE WHEN COALESCE(r.state,0)=0 THEN CASE i.value_type WHEN 3 THEN (SELECT h.value FROM history_uint h WHERE h.itemid=i.itemid AND h.clock>=UNIX_TIMESTAMP()-300 ORDER BY h.clock DESC LIMIT 1) WHEN 0 THEN (SELECT h.value FROM history h WHERE h.itemid=i.itemid AND h.clock>=UNIX_TIMESTAMP()-300 ORDER BY h.clock DESC LIMIT 1) END END AS value FROM items i LEFT JOIN item_rtdata r ON r.itemid=i.itemid WHERE i.hostid=CAST(${HostID:sqlstring} AS UNSIGNED) AND i.status=0 AND i.flags<>2 AND (i.key_='asr.pppoe.peak')) v"
+        }
+      ],
+      "gridPos": {
+        "x": 4,
+        "y": 7,
+        "w": 4,
+        "h": 5
+      }
+    },
+    {
+      "id": 23,
+      "title": "",
+      "description": "Última amostra válida; dados antigos aparecem sem coleta.",
+      "type": "orchestracities-iconstat-panel",
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "icon": "ethernet",
+        "iconPosition": "content",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "prefix": "",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "subtitle": "",
+        "suffix": "",
+        "textMode": "value_and_name",
+        "wideLayout": true
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": 0,
+                "color": "green"
+              }
+            ]
+          },
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#2DD4BF"
+          },
+          "noValue": "Sem coleta",
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "Sem coleta",
+                  "color": "gray"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "transparent": false,
+      "datasource": {
+        "type": "mysql",
+        "uid": "${DS_MYSQL}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "${DS_MYSQL}"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT value AS `Bindings NAT` FROM (SELECT i.itemid,i.key_,i.name,CASE WHEN COALESCE(r.state,0)=0 THEN CASE i.value_type WHEN 3 THEN (SELECT h.value FROM history_uint h WHERE h.itemid=i.itemid AND h.clock>=UNIX_TIMESTAMP()-300 ORDER BY h.clock DESC LIMIT 1) WHEN 0 THEN (SELECT h.value FROM history h WHERE h.itemid=i.itemid AND h.clock>=UNIX_TIMESTAMP()-300 ORDER BY h.clock DESC LIMIT 1) END END AS value FROM items i LEFT JOIN item_rtdata r ON r.itemid=i.itemid WHERE i.hostid=CAST(${HostID:sqlstring} AS UNSIGNED) AND i.status=0 AND i.flags<>2 AND (i.key_='asr.nat.port.bindings')) v"
+        }
+      ],
+      "gridPos": {
+        "x": 8,
+        "y": 7,
+        "w": 4,
+        "h": 5
+      }
+    },
+    {
+      "id": 10,
+      "title": "",
+      "description": "Última amostra válida; dados antigos aparecem sem coleta.",
+      "type": "orchestracities-iconstat-panel",
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "icon": "microchip",
+        "iconPosition": "content",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "prefix": "",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "subtitle": "",
+        "suffix": "",
+        "textMode": "value_and_name",
+        "wideLayout": true
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": 0,
+                "color": "green"
+              }
+            ]
+          },
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#60A5FA"
+          },
+          "noValue": "Sem coleta",
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "Sem coleta",
+                  "color": "gray"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "transparent": false,
+      "datasource": {
+        "type": "mysql",
+        "uid": "${DS_MYSQL}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "${DS_MYSQL}"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT value AS `QFP` FROM (SELECT i.itemid,i.key_,i.name,CASE WHEN COALESCE(r.state,0)=0 THEN CASE i.value_type WHEN 3 THEN (SELECT h.value FROM history_uint h WHERE h.itemid=i.itemid AND h.clock>=UNIX_TIMESTAMP()-300 ORDER BY h.clock DESC LIMIT 1) WHEN 0 THEN (SELECT h.value FROM history h WHERE h.itemid=i.itemid AND h.clock>=UNIX_TIMESTAMP()-300 ORDER BY h.clock DESC LIMIT 1) END END AS value FROM items i LEFT JOIN item_rtdata r ON r.itemid=i.itemid WHERE i.hostid=CAST(${HostID:sqlstring} AS UNSIGNED) AND i.status=0 AND i.flags<>2 AND (i.key_='asr.qfp.util')) v"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 7,
+        "w": 3,
+        "h": 5
+      }
+    },
+    {
+      "id": 11,
+      "title": "",
+      "description": "Última amostra válida; dados antigos aparecem sem coleta.",
+      "type": "orchestracities-iconstat-panel",
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "icon": "network-wired",
+        "iconPosition": "content",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "prefix": "",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "subtitle": "",
+        "suffix": "",
+        "textMode": "value_and_name",
+        "wideLayout": true
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": 0,
+                "color": "green"
+              }
+            ]
+          },
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#A78BFA"
+          },
+          "noValue": "Sem coleta",
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "Sem coleta",
+                  "color": "gray"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "transparent": false,
+      "datasource": {
+        "type": "mysql",
+        "uid": "${DS_MYSQL}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "${DS_MYSQL}"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT value AS `IPv4 em uso` FROM (SELECT i.itemid,i.key_,i.name,CASE WHEN COALESCE(r.state,0)=0 THEN CASE i.value_type WHEN 3 THEN (SELECT h.value FROM history_uint h WHERE h.itemid=i.itemid AND h.clock>=UNIX_TIMESTAMP()-300 ORDER BY h.clock DESC LIMIT 1) WHEN 0 THEN (SELECT h.value FROM history h WHERE h.itemid=i.itemid AND h.clock>=UNIX_TIMESTAMP()-300 ORDER BY h.clock DESC LIMIT 1) END END AS value FROM items i LEFT JOIN item_rtdata r ON r.itemid=i.itemid WHERE i.hostid=CAST(${HostID:sqlstring} AS UNSIGNED) AND i.status=0 AND i.flags<>2 AND (i.key_='asr.pool.ipv4.used')) v"
+        }
+      ],
+      "gridPos": {
+        "x": 15,
+        "y": 7,
+        "w": 3,
+        "h": 5
+      }
+    },
+    {
+      "id": 12,
+      "title": "",
+      "description": "Última amostra válida; dados antigos aparecem sem coleta.",
+      "type": "orchestracities-iconstat-panel",
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "icon": "layer-group",
+        "iconPosition": "content",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "prefix": "",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "subtitle": "",
+        "suffix": "",
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": 0,
+                "color": "green"
+              }
+            ]
+          },
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#A78BFA"
+          },
+          "noValue": "Sem coleta",
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "Sem coleta",
+                  "color": "gray"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "transparent": false,
+      "datasource": {
+        "type": "mysql",
+        "uid": "${DS_MYSQL}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "${DS_MYSQL}"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT value AS `IPv4 livres` FROM (SELECT i.itemid,i.key_,i.name,CASE WHEN COALESCE(r.state,0)=0 THEN CASE i.value_type WHEN 3 THEN (SELECT h.value FROM history_uint h WHERE h.itemid=i.itemid AND h.clock>=UNIX_TIMESTAMP()-300 ORDER BY h.clock DESC LIMIT 1) WHEN 0 THEN (SELECT h.value FROM history h WHERE h.itemid=i.itemid AND h.clock>=UNIX_TIMESTAMP()-300 ORDER BY h.clock DESC LIMIT 1) END END AS value FROM items i LEFT JOIN item_rtdata r ON r.itemid=i.itemid WHERE i.hostid=CAST(${HostID:sqlstring} AS UNSIGNED) AND i.status=0 AND i.flags<>2 AND (i.key_='asr.pool.ipv4.free')) v"
+        }
+      ],
+      "gridPos": {
+        "x": 18,
+        "y": 7,
+        "w": 3,
+        "h": 5
+      }
+    },
+    {
+      "id": 13,
+      "title": "",
+      "description": "Última amostra válida; dados antigos aparecem sem coleta.",
+      "type": "orchestracities-iconstat-panel",
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "icon": "heartbeat",
+        "iconPosition": "content",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "prefix": "",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "subtitle": "",
+        "suffix": "",
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": 0,
+                "color": "green"
+              }
+            ]
+          },
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#FBBF24"
+          },
+          "noValue": "Sem coleta",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "1": {
+                  "text": "UP",
+                  "color": "green"
+                },
+                "0": {
+                  "text": "DOWN",
+                  "color": "red"
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "Sem coleta",
+                  "color": "gray"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "transparent": false,
+      "datasource": {
+        "type": "mysql",
+        "uid": "${DS_MYSQL}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "${DS_MYSQL}"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT value AS `Disponibilidade` FROM (SELECT i.itemid,i.key_,i.name,CASE WHEN COALESCE(r.state,0)=0 THEN CASE i.value_type WHEN 3 THEN (SELECT h.value FROM history_uint h WHERE h.itemid=i.itemid AND h.clock>=UNIX_TIMESTAMP()-300 ORDER BY h.clock DESC LIMIT 1) WHEN 0 THEN (SELECT h.value FROM history h WHERE h.itemid=i.itemid AND h.clock>=UNIX_TIMESTAMP()-300 ORDER BY h.clock DESC LIMIT 1) END END AS value FROM items i LEFT JOIN item_rtdata r ON r.itemid=i.itemid WHERE i.hostid=CAST(${HostID:sqlstring} AS UNSIGNED) AND i.status=0 AND i.flags<>2 AND (i.key_='icmpping')) v"
+        }
+      ],
+      "gridPos": {
+        "x": 21,
+        "y": 7,
+        "w": 3,
+        "h": 5
+      }
+    },
+    {
+      "id": 15,
+      "title": "Clientes online · PPPoE",
+      "description": "Sessões PPPoE ativas medidas no Cisco. Não inclui uma contagem presumida de IPoE ou IPv6.",
+      "type": "timeseries",
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 1,
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": 0,
+                "color": "green"
+              }
+            ]
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "noValue": "Sem coleta",
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 25,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": 180000,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "transparent": false,
+      "datasource": {
+        "type": "mysql",
+        "uid": "${DS_MYSQL}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "${DS_MYSQL}"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT * FROM (SELECT CAST(FLOOR(h.clock/GREATEST(60,$__interval_ms/1000))*GREATEST(60,$__interval_ms/1000) AS SIGNED) AS time,AVG(h.value) AS value,CASE i.key_ WHEN 'asr.pppoe.active' THEN 'PPPoE' END AS metric FROM history_uint h JOIN items i ON i.itemid=h.itemid WHERE i.hostid=CAST(${HostID:sqlstring} AS UNSIGNED) AND i.status=0 AND i.key_ IN ('asr.pppoe.active') AND $__unixEpochFilter(h.clock) GROUP BY time,i.key_ UNION ALL SELECT CAST(FLOOR(h.clock/GREATEST(60,$__interval_ms/1000))*GREATEST(60,$__interval_ms/1000) AS SIGNED) AS time,AVG(h.value) AS value,CASE i.key_ WHEN 'asr.pppoe.active' THEN 'PPPoE' END AS metric FROM history h JOIN items i ON i.itemid=h.itemid WHERE i.hostid=CAST(${HostID:sqlstring} AS UNSIGNED) AND i.status=0 AND i.key_ IN ('asr.pppoe.active') AND $__unixEpochFilter(h.clock) GROUP BY time,i.key_) q ORDER BY time"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 12,
+        "w": 10,
+        "h": 9
+      }
+    },
+    {
+      "id": 16,
+      "title": "Banda · ${Enlace:text}",
+      "description": "Tráfego do enlace selecionado; portas e subinterfaces não são somadas.",
+      "type": "timeseries",
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bps",
+          "decimals": 1,
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": 0,
+                "color": "green"
+              }
+            ]
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "noValue": "Sem coleta",
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": 180000,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "transparent": false,
+      "datasource": {
+        "type": "mysql",
+        "uid": "${DS_MYSQL}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "${DS_MYSQL}"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT * FROM (SELECT CAST(FLOOR(h.clock/GREATEST(60,$__interval_ms/1000))*GREATEST(60,$__interval_ms/1000) AS SIGNED) AS time,AVG(h.value) AS value,CASE i.key_ WHEN 'asr.if.in[${Enlace}]' THEN 'Recebido' WHEN 'asr.if.out[${Enlace}]' THEN 'Enviado' END AS metric FROM history_uint h JOIN items i ON i.itemid=h.itemid WHERE i.hostid=CAST(${HostID:sqlstring} AS UNSIGNED) AND i.status=0 AND i.key_ IN ('asr.if.in[${Enlace}]','asr.if.out[${Enlace}]') AND $__unixEpochFilter(h.clock) GROUP BY time,i.key_ UNION ALL SELECT CAST(FLOOR(h.clock/GREATEST(60,$__interval_ms/1000))*GREATEST(60,$__interval_ms/1000) AS SIGNED) AS time,AVG(h.value) AS value,CASE i.key_ WHEN 'asr.if.in[${Enlace}]' THEN 'Recebido' WHEN 'asr.if.out[${Enlace}]' THEN 'Enviado' END AS metric FROM history h JOIN items i ON i.itemid=h.itemid WHERE i.hostid=CAST(${HostID:sqlstring} AS UNSIGNED) AND i.status=0 AND i.key_ IN ('asr.if.in[${Enlace}]','asr.if.out[${Enlace}]') AND $__unixEpochFilter(h.clock) GROUP BY time,i.key_) q ORDER BY time"
+        }
+      ],
+      "gridPos": {
+        "x": 10,
+        "y": 12,
+        "w": 14,
+        "h": 9
+      }
+    },
+    {
+      "id": 17,
+      "title": "Rotas IPv4",
+      "description": "IP-FORWARD-MIB ipCidrRouteNumber. Mede a tabela IPv4 exposta via SNMP; não equivale à ocupação física do TCAM.",
+      "type": "timeseries",
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 1,
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": 0,
+                "color": "green"
+              }
+            ]
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "noValue": "Sem coleta",
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": 180000,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "transparent": false,
+      "datasource": {
+        "type": "mysql",
+        "uid": "${DS_MYSQL}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "${DS_MYSQL}"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT * FROM (SELECT CAST(FLOOR(h.clock/GREATEST(60,$__interval_ms/1000))*GREATEST(60,$__interval_ms/1000) AS SIGNED) AS time,AVG(h.value) AS value,CASE i.key_ WHEN 'asr.routes.ipv4' THEN 'Rotas IPv4' END AS metric FROM history_uint h JOIN items i ON i.itemid=h.itemid WHERE i.hostid=CAST(${HostID:sqlstring} AS UNSIGNED) AND i.status=0 AND i.key_ IN ('asr.routes.ipv4') AND $__unixEpochFilter(h.clock) GROUP BY time,i.key_ UNION ALL SELECT CAST(FLOOR(h.clock/GREATEST(60,$__interval_ms/1000))*GREATEST(60,$__interval_ms/1000) AS SIGNED) AS time,AVG(h.value) AS value,CASE i.key_ WHEN 'asr.routes.ipv4' THEN 'Rotas IPv4' END AS metric FROM history h JOIN items i ON i.itemid=h.itemid WHERE i.hostid=CAST(${HostID:sqlstring} AS UNSIGNED) AND i.status=0 AND i.key_ IN ('asr.routes.ipv4') AND $__unixEpochFilter(h.clock) GROUP BY time,i.key_) q ORDER BY time"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 21,
+        "w": 8,
+        "h": 8
+      }
+    },
+    {
+      "id": 18,
+      "title": "Pools IPv4 · capacidade e disponibilidade",
+      "description": "Pool local IPv4 validado no Cisco. Endereços alocados não são bindings NAT nem necessariamente o total de sessões.",
+      "type": "table",
+      "options": {
+        "cellHeight": "sm",
+        "showHeader": true,
+        "sortBy": [],
+        "zebraStriping": false
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": 0,
+                "color": "green"
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "noValue": "Sem coleta",
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "footer": {
+              "reducers": []
+            },
+            "inspect": false,
+            "minWidth": 70
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Pool"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 210
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Ocupação"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "max",
+                "value": 100
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": 0
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 80
+                    },
+                    {
+                      "color": "red",
+                      "value": 95
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "mode": "basic",
+                  "type": "gauge"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Utilização"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          }
+        ]
+      },
+      "transparent": false,
+      "datasource": {
+        "type": "mysql",
+        "uid": "${DS_MYSQL}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "${DS_MYSQL}"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT 'CGNAT' AS Pool,Usados+Livres AS Total,Usados AS Usados,Livres AS Livres,100*Usados/NULLIF(Usados+Livres,0) AS `Utilização` FROM (SELECT MAX(CASE WHEN key_='asr.pool.ipv4.used' THEN value END) Usados,MAX(CASE WHEN key_='asr.pool.ipv4.free' THEN value END) Livres FROM (SELECT i.itemid,i.key_,i.name,CASE WHEN COALESCE(r.state,0)=0 THEN CASE i.value_type WHEN 3 THEN (SELECT h.value FROM history_uint h WHERE h.itemid=i.itemid AND h.clock>=UNIX_TIMESTAMP()-300 ORDER BY h.clock DESC LIMIT 1) WHEN 0 THEN (SELECT h.value FROM history h WHERE h.itemid=i.itemid AND h.clock>=UNIX_TIMESTAMP()-300 ORDER BY h.clock DESC LIMIT 1) END END AS value FROM items i LEFT JOIN item_rtdata r ON r.itemid=i.itemid WHERE i.hostid=CAST(${HostID:sqlstring} AS UNSIGNED) AND i.status=0 AND i.flags<>2 AND (i.key_ IN ('asr.pool.ipv4.used','asr.pool.ipv4.free'))) v) p"
+        }
+      ],
+      "gridPos": {
+        "x": 8,
+        "y": 21,
+        "w": 16,
+        "h": 8
+      }
+    },
+    {
+      "id": 25,
+      "title": "VLANs com clientes",
+      "description": "VLANs com sessões PPPoE ou IPoE online; não equivale a todas as VLANs configuradas. Coleta por minuto; após 3min sem amostra mostra Sem coleta.",
+      "type": "orchestracities-iconstat-panel",
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "icon": "network-wired",
+        "iconPosition": "content",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "prefix": "",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "subtitle": "",
+        "suffix": "",
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": 0,
+                "color": "green"
+              }
+            ]
+          },
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#2DD4BF"
+          },
+          "noValue": "Sem coleta",
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "Sem coleta",
+                  "color": "gray"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "transparent": false,
+      "datasource": {
+        "type": "mysql",
+        "uid": "${DS_MYSQL}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "${DS_MYSQL}"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT CASE WHEN COUNT(*)>0 AND COUNT(value)=COUNT(*) THEN COUNT(DISTINCT CASE WHEN value>0 THEN SUBSTRING_INDEX(grupo,'/',-1) END) END AS VLANs FROM (SELECT SUBSTRING_INDEX(SUBSTRING_INDEX(key_,'[',-1),']',1) grupo, value FROM (SELECT i.itemid,i.key_,i.name,CASE WHEN COALESCE(r.state,0)=0 THEN CASE i.value_type WHEN 3 THEN (SELECT h.value FROM history_uint h WHERE h.itemid=i.itemid AND h.clock>=UNIX_TIMESTAMP()-300 ORDER BY h.clock DESC LIMIT 1) WHEN 0 THEN (SELECT h.value FROM history h WHERE h.itemid=i.itemid AND h.clock>=UNIX_TIMESTAMP()-300 ORDER BY h.clock DESC LIMIT 1) END END AS value FROM items i LEFT JOIN item_rtdata r ON r.itemid=i.itemid WHERE i.hostid=CAST(${HostID:sqlstring} AS UNSIGNED) AND i.status=0 AND i.flags<>2 AND (i.key_ LIKE 'asr.vlan.online[%]')) v) v"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 29,
+        "w": 5,
+        "h": 5
+      }
+    },
+    {
+      "id": 26,
+      "title": "Clientes online por VLAN",
+      "description": "Agrupamento por porta física e VLAN extraídos do NAS-port. Cada snapshot precisa conferir com o total PPPoE; formatos desconhecidos são rejeitados.",
+      "type": "table",
+      "options": {
+        "cellHeight": "sm",
+        "enablePagination": true,
+        "showHeader": true,
+        "sortBy": [],
+        "zebraStriping": false
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": 0,
+                "color": "green"
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "noValue": "Sem coleta",
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "filterable": true,
+            "footer": {
+              "reducers": []
+            },
+            "inspect": false,
+            "minWidth": 70
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "VLAN"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              },
+              {
+                "id": "custom.width",
+                "value": 120
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Clientes online"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "locale"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "custom.width",
+                "value": 180
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Participação"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "max",
+                "value": 100
+              },
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "#2DD4BF",
+                  "mode": "fixed"
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "mode": "basic",
+                  "type": "gauge"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "PPPoE"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "locale"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "custom.width",
+                "value": 100
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "IPoE"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "locale"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "custom.width",
+                "value": 100
+              }
+            ]
+          }
+        ]
+      },
+      "transparent": false,
+      "datasource": {
+        "type": "mysql",
+        "uid": "${DS_MYSQL}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "${DS_MYSQL}"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT SUBSTRING_INDEX(grupo,'/',-1) AS VLAN,SUBSTRING_INDEX(grupo,'/',3) AS Porta,value AS PPPoE FROM (SELECT SUBSTRING_INDEX(SUBSTRING_INDEX(key_,'[',-1),']',1) grupo, value FROM (SELECT i.itemid,i.key_,i.name,CASE WHEN COALESCE(r.state,0)=0 THEN CASE i.value_type WHEN 3 THEN (SELECT h.value FROM history_uint h WHERE h.itemid=i.itemid AND h.clock>=UNIX_TIMESTAMP()-300 ORDER BY h.clock DESC LIMIT 1) WHEN 0 THEN (SELECT h.value FROM history h WHERE h.itemid=i.itemid AND h.clock>=UNIX_TIMESTAMP()-300 ORDER BY h.clock DESC LIMIT 1) END END AS value FROM items i LEFT JOIN item_rtdata r ON r.itemid=i.itemid WHERE i.hostid=CAST(${HostID:sqlstring} AS UNSIGNED) AND i.status=0 AND i.flags<>2 AND (i.key_ LIKE 'asr.vlan.online[%]')) v) v ORDER BY CAST(VLAN AS UNSIGNED),Porta"
+        }
+      ],
+      "gridPos": {
+        "x": 5,
+        "y": 29,
+        "w": 19,
+        "h": 10
+      }
+    },
+    {
+      "id": 28,
+      "title": "Quedas por VLAN",
+      "description": "Alertas ativos de queda PPPoE. Sem coleta recente, não apresenta zero saudável.",
+      "type": "orchestracities-iconstat-panel",
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "icon": "exclamation-triangle",
+        "iconPosition": "content",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "prefix": "",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "subtitle": "",
+        "suffix": "",
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": 0,
+                "color": "green"
+              },
+              {
+                "value": 1,
+                "color": "red"
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "noValue": "Sem coleta",
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "Sem coleta",
+                  "color": "gray"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "transparent": false,
+      "datasource": {
+        "type": "mysql",
+        "uid": "${DS_MYSQL}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "${DS_MYSQL}"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT CASE WHEN (SELECT COUNT(value)=COUNT(*) AND COUNT(*)>0 FROM (SELECT i.itemid,i.key_,i.name,CASE WHEN COALESCE(r.state,0)=0 THEN CASE i.value_type WHEN 3 THEN (SELECT h.value FROM history_uint h WHERE h.itemid=i.itemid AND h.clock>=UNIX_TIMESTAMP()-300 ORDER BY h.clock DESC LIMIT 1) WHEN 0 THEN (SELECT h.value FROM history h WHERE h.itemid=i.itemid AND h.clock>=UNIX_TIMESTAMP()-300 ORDER BY h.clock DESC LIMIT 1) END END AS value FROM items i LEFT JOIN item_rtdata r ON r.itemid=i.itemid WHERE i.hostid=CAST(${HostID:sqlstring} AS UNSIGNED) AND i.status=0 AND i.flags<>2 AND (i.key_ LIKE 'asr.vlan.online[%]')) v) THEN (SELECT COUNT(*) FROM (SELECT DISTINCT p.eventid,p.name,p.severity,p.clock FROM problem p JOIN functions f ON f.triggerid=p.objectid JOIN items i ON i.itemid=f.itemid WHERE p.source=0 AND p.object=0 AND p.r_eventid IS NULL AND i.hostid=CAST(${HostID:sqlstring} AS UNSIGNED) AND i.key_ LIKE 'asr.vlan.online[%]') p) END AS Quedas"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 34,
+        "w": 5,
+        "h": 5
+      }
+    },
+    {
+      "id": 27,
+      "title": "Quedas ativas · VLAN e porta",
+      "description": "Queda de 20% e pelo menos 20 clientes, ou queda total, por 3 amostras. Requer 10 amostras históricas de referência; alertas precisam desse aquecimento inicial.",
+      "type": "table",
+      "options": {
+        "cellHeight": "sm",
+        "showHeader": true,
+        "sortBy": [],
+        "zebraStriping": false
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": 0,
+                "color": "green"
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "noValue": "Sem coleta",
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "footer": {
+              "reducers": []
+            },
+            "inspect": false,
+            "minWidth": 70
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "VLAN"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              },
+              {
+                "id": "custom.width",
+                "value": 100
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Queda"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "red",
+                  "mode": "fixed"
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Estado"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 300
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Desde"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "dateTimeAsIso"
+              }
+            ]
+          }
+        ]
+      },
+      "transparent": false,
+      "datasource": {
+        "type": "mysql",
+        "uid": "${DS_MYSQL}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "${DS_MYSQL}"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT name AS Alerta,clock*1000 AS `Desde`,CASE severity WHEN 3 THEN 'Média' WHEN 4 THEN 'Alta' ELSE 'Aviso' END AS Severidade FROM (SELECT DISTINCT p.eventid,p.name,p.severity,p.clock FROM problem p JOIN functions f ON f.triggerid=p.objectid JOIN items i ON i.itemid=f.itemid WHERE p.source=0 AND p.object=0 AND p.r_eventid IS NULL AND i.hostid=CAST(${HostID:sqlstring} AS UNSIGNED) AND i.key_ LIKE 'asr.vlan.online[%]') p UNION ALL SELECT CASE WHEN (SELECT COUNT(value)=COUNT(*) AND COUNT(*)>0 FROM (SELECT i.itemid,i.key_,i.name,CASE WHEN COALESCE(r.state,0)=0 THEN CASE i.value_type WHEN 3 THEN (SELECT h.value FROM history_uint h WHERE h.itemid=i.itemid AND h.clock>=UNIX_TIMESTAMP()-300 ORDER BY h.clock DESC LIMIT 1) WHEN 0 THEN (SELECT h.value FROM history h WHERE h.itemid=i.itemid AND h.clock>=UNIX_TIMESTAMP()-300 ORDER BY h.clock DESC LIMIT 1) END END AS value FROM items i LEFT JOIN item_rtdata r ON r.itemid=i.itemid WHERE i.hostid=CAST(${HostID:sqlstring} AS UNSIGNED) AND i.status=0 AND i.flags<>2 AND (i.key_ LIKE 'asr.vlan.online[%]')) v) THEN 'Nenhuma queda ativa' ELSE 'Sem coleta recente de VLANs' END,NULL,NULL WHERE NOT EXISTS (SELECT DISTINCT p.eventid,p.name,p.severity,p.clock FROM problem p JOIN functions f ON f.triggerid=p.objectid JOIN items i ON i.itemid=f.itemid WHERE p.source=0 AND p.object=0 AND p.r_eventid IS NULL AND i.hostid=CAST(${HostID:sqlstring} AS UNSIGNED) AND i.key_ LIKE 'asr.vlan.online[%]')"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 39,
+        "w": 24,
+        "h": 7
+      }
+    },
+    {
+      "id": 29,
+      "title": "VLANs observadas",
+      "description": "VLANs vistas em sessões válidas nos últimos 30 dias. Não é inventário de todas as VLANs configuradas no roteador.",
+      "type": "orchestracities-iconstat-panel",
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "icon": "sitemap",
+        "iconPosition": "content",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "prefix": "",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "subtitle": "",
+        "suffix": "",
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": 0,
+                "color": "green"
+              }
+            ]
+          },
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#2DD4BF"
+          },
+          "noValue": "Sem coleta",
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "Sem coleta",
+                  "color": "gray"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "transparent": false,
+      "datasource": {
+        "type": "mysql",
+        "uid": "${DS_MYSQL}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "${DS_MYSQL}"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT CASE WHEN COUNT(*)>0 AND COUNT(value)=COUNT(*) THEN COUNT(DISTINCT SUBSTRING_INDEX(grupo,'/',-1)) END AS VLANs FROM (SELECT SUBSTRING_INDEX(SUBSTRING_INDEX(key_,'[',-1),']',1) grupo, value FROM (SELECT i.itemid,i.key_,i.name,CASE WHEN COALESCE(r.state,0)=0 THEN CASE i.value_type WHEN 3 THEN (SELECT h.value FROM history_uint h WHERE h.itemid=i.itemid AND h.clock>=UNIX_TIMESTAMP()-300 ORDER BY h.clock DESC LIMIT 1) WHEN 0 THEN (SELECT h.value FROM history h WHERE h.itemid=i.itemid AND h.clock>=UNIX_TIMESTAMP()-300 ORDER BY h.clock DESC LIMIT 1) END END AS value FROM items i LEFT JOIN item_rtdata r ON r.itemid=i.itemid WHERE i.hostid=CAST(${HostID:sqlstring} AS UNSIGNED) AND i.status=0 AND i.flags<>2 AND (i.key_ LIKE 'asr.vlan.online[%]')) v) v"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 46,
+        "w": 5,
+        "h": 5
+      }
+    },
+    {
+      "id": 31,
+      "title": "VLANs observadas sem clientes",
+      "description": "Somente VLANs previamente observadas. O inventário de VLANs configuradas e nunca utilizadas não está disponível nesta coleta.",
+      "type": "table",
+      "options": {
+        "cellHeight": "sm",
+        "enablePagination": true,
+        "showHeader": true,
+        "sortBy": [],
+        "zebraStriping": false
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": 0,
+                "color": "green"
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "noValue": "Sem coleta",
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "filterable": true,
+            "footer": {
+              "reducers": []
+            },
+            "inspect": false,
+            "minWidth": 70
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "VLAN"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              },
+              {
+                "id": "custom.width",
+                "value": 90
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Interfaces"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              },
+              {
+                "id": "custom.width",
+                "value": 230
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Último cliente observado"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              },
+              {
+                "id": "custom.width",
+                "value": 210
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Estado"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              },
+              {
+                "id": "custom.width",
+                "value": 270
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Sem clientes há"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "dtdhms"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      },
+      "transparent": false,
+      "datasource": {
+        "type": "mysql",
+        "uid": "${DS_MYSQL}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "${DS_MYSQL}"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT SUBSTRING_INDEX(grupo,'/',-1) AS VLAN,SUBSTRING_INDEX(grupo,'/',3) AS Porta,'Sem clientes no último snapshot válido' AS Situação FROM (SELECT SUBSTRING_INDEX(SUBSTRING_INDEX(key_,'[',-1),']',1) grupo, value FROM (SELECT i.itemid,i.key_,i.name,CASE WHEN COALESCE(r.state,0)=0 THEN CASE i.value_type WHEN 3 THEN (SELECT h.value FROM history_uint h WHERE h.itemid=i.itemid AND h.clock>=UNIX_TIMESTAMP()-300 ORDER BY h.clock DESC LIMIT 1) WHEN 0 THEN (SELECT h.value FROM history h WHERE h.itemid=i.itemid AND h.clock>=UNIX_TIMESTAMP()-300 ORDER BY h.clock DESC LIMIT 1) END END AS value FROM items i LEFT JOIN item_rtdata r ON r.itemid=i.itemid WHERE i.hostid=CAST(${HostID:sqlstring} AS UNSIGNED) AND i.status=0 AND i.flags<>2 AND (i.key_ LIKE 'asr.vlan.online[%]')) v) v WHERE value=0 UNION ALL SELECT '—','—',CASE WHEN (SELECT COUNT(value)=COUNT(*) AND COUNT(*)>0 FROM (SELECT i.itemid,i.key_,i.name,CASE WHEN COALESCE(r.state,0)=0 THEN CASE i.value_type WHEN 3 THEN (SELECT h.value FROM history_uint h WHERE h.itemid=i.itemid AND h.clock>=UNIX_TIMESTAMP()-300 ORDER BY h.clock DESC LIMIT 1) WHEN 0 THEN (SELECT h.value FROM history h WHERE h.itemid=i.itemid AND h.clock>=UNIX_TIMESTAMP()-300 ORDER BY h.clock DESC LIMIT 1) END END AS value FROM items i LEFT JOIN item_rtdata r ON r.itemid=i.itemid WHERE i.hostid=CAST(${HostID:sqlstring} AS UNSIGNED) AND i.status=0 AND i.flags<>2 AND (i.key_ LIKE 'asr.vlan.online[%]')) v) THEN 'Todas as VLANs observadas possuem clientes' ELSE 'Sem coleta recente de VLANs' END WHERE NOT EXISTS (SELECT 1 FROM (SELECT SUBSTRING_INDEX(SUBSTRING_INDEX(key_,'[',-1),']',1) grupo, value FROM (SELECT i.itemid,i.key_,i.name,CASE WHEN COALESCE(r.state,0)=0 THEN CASE i.value_type WHEN 3 THEN (SELECT h.value FROM history_uint h WHERE h.itemid=i.itemid AND h.clock>=UNIX_TIMESTAMP()-300 ORDER BY h.clock DESC LIMIT 1) WHEN 0 THEN (SELECT h.value FROM history h WHERE h.itemid=i.itemid AND h.clock>=UNIX_TIMESTAMP()-300 ORDER BY h.clock DESC LIMIT 1) END END AS value FROM items i LEFT JOIN item_rtdata r ON r.itemid=i.itemid WHERE i.hostid=CAST(${HostID:sqlstring} AS UNSIGNED) AND i.status=0 AND i.flags<>2 AND (i.key_ LIKE 'asr.vlan.online[%]')) v) v WHERE value=0)"
+        }
+      ],
+      "gridPos": {
+        "x": 5,
+        "y": 46,
+        "w": 19,
+        "h": 10
+      }
+    },
+    {
+      "id": 30,
+      "title": "Grupos sem clientes",
+      "description": "Grupos porta/VLAN observados anteriormente, sem sessões no último snapshot válido. Não classifica automaticamente uma VLAN como sem uso.",
+      "type": "orchestracities-iconstat-panel",
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "icon": "search",
+        "iconPosition": "content",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "prefix": "",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "subtitle": "",
+        "suffix": "",
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 1
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "noValue": "Sem coleta",
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "Sem coleta",
+                  "color": "gray"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "transparent": false,
+      "datasource": {
+        "type": "mysql",
+        "uid": "${DS_MYSQL}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "${DS_MYSQL}"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT CASE WHEN COUNT(*)>0 AND COUNT(value)=COUNT(*) THEN COUNT(DISTINCT CASE WHEN value=0 THEN grupo END) END AS `Sem clientes` FROM (SELECT SUBSTRING_INDEX(SUBSTRING_INDEX(key_,'[',-1),']',1) grupo, value FROM (SELECT i.itemid,i.key_,i.name,CASE WHEN COALESCE(r.state,0)=0 THEN CASE i.value_type WHEN 3 THEN (SELECT h.value FROM history_uint h WHERE h.itemid=i.itemid AND h.clock>=UNIX_TIMESTAMP()-300 ORDER BY h.clock DESC LIMIT 1) WHEN 0 THEN (SELECT h.value FROM history h WHERE h.itemid=i.itemid AND h.clock>=UNIX_TIMESTAMP()-300 ORDER BY h.clock DESC LIMIT 1) END END AS value FROM items i LEFT JOIN item_rtdata r ON r.itemid=i.itemid WHERE i.hostid=CAST(${HostID:sqlstring} AS UNSIGNED) AND i.status=0 AND i.flags<>2 AND (i.key_ LIKE 'asr.vlan.online[%]')) v) v"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 51,
+        "w": 5,
+        "h": 5
+      }
+    },
+    {
+      "id": 19,
+      "title": "Portas físicas · banda, velocidade e óptica",
+      "description": "Nome, descrição configurada, estado, velocidade, banda e RX/TX em dBm. Potências dependem do transceptor expor sensor válido; ausência não vira zero.",
+      "type": "table",
+      "options": {
+        "cellHeight": "sm",
+        "showHeader": true,
+        "sortBy": [],
+        "zebraStriping": false
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": 0,
+                "color": "green"
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "noValue": "Sem coleta",
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "footer": {
+              "reducers": []
+            },
+            "inspect": false,
+            "minWidth": 70
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Porta"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 125
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Descrição"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 300
+              },
+              {
+                "id": "custom.wrapText",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Estado"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "options": {
+                      "1": {
+                        "color": "green",
+                        "text": "UP"
+                      },
+                      "2": {
+                        "color": "red",
+                        "text": "DOWN"
+                      },
+                      "3": {
+                        "color": "yellow",
+                        "text": "Teste"
+                      },
+                      "4": {
+                        "color": "gray",
+                        "text": "Desconhecido"
+                      },
+                      "5": {
+                        "color": "yellow",
+                        "text": "Dormant"
+                      },
+                      "6": {
+                        "color": "red",
+                        "text": "Ausente"
+                      },
+                      "7": {
+                        "color": "red",
+                        "text": "Lower layer down"
+                      }
+                    },
+                    "type": "value"
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Velocidade"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bps"
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Recebido"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bps"
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Enviado"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bps"
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Utilização"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "max",
+                "value": 100
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": 0
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 75
+                    },
+                    {
+                      "color": "red",
+                      "value": 90
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "mode": "basic",
+                  "type": "gauge"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "RX óptico"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "dBm"
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "TX óptico"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "dBm"
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Temp. GBIC"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "celsius"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      },
+      "transparent": false,
+      "datasource": {
+        "type": "mysql",
+        "uid": "${DS_MYSQL}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "${DS_MYSQL}"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "WITH v AS (SELECT i.itemid,i.key_,i.name,CASE WHEN COALESCE(r.state,0)=0 THEN CASE i.value_type WHEN 3 THEN (SELECT h.value FROM history_uint h WHERE h.itemid=i.itemid AND h.clock>=UNIX_TIMESTAMP()-300 ORDER BY h.clock DESC LIMIT 1) WHEN 0 THEN (SELECT h.value FROM history h WHERE h.itemid=i.itemid AND h.clock>=UNIX_TIMESTAMP()-300 ORDER BY h.clock DESC LIMIT 1) END END AS value FROM items i LEFT JOIN item_rtdata r ON r.itemid=i.itemid WHERE i.hostid=CAST(${HostID:sqlstring} AS UNSIGNED) AND i.status=0 AND i.flags<>2 AND (i.key_ LIKE 'asr.if.%' OR i.key_ LIKE 'asr.optics.%')), txt AS (SELECT i.key_,(SELECT h.value FROM history_str h WHERE h.itemid=i.itemid AND h.clock>=UNIX_TIMESTAMP()-900 ORDER BY h.clock DESC LIMIT 1) value FROM items i LEFT JOIN item_rtdata r ON r.itemid=i.itemid WHERE i.hostid=CAST(${HostID:sqlstring} AS UNSIGNED) AND i.status=0 AND COALESCE(r.state,0)=0 AND (i.key_ LIKE 'net.if.name[%]' OR i.key_ LIKE 'net.if.alias[%]')), ports AS (\n SELECT SUBSTRING_INDEX(SUBSTRING_INDEX(key_,'.',-1),']',1) idx,value port FROM txt WHERE key_ LIKE 'net.if.name[%]'\n), optics AS (\n SELECT t.value port,d.value dir,n.value FROM v n JOIN item_tag t ON t.itemid=n.itemid AND t.tag='interface' JOIN item_tag d ON d.itemid=n.itemid AND d.tag='direction'\n JOIN v st ON st.key_=REPLACE(n.key_,'asr.optics.power','asr.optics.status') AND st.value=1\n WHERE n.key_ LIKE 'asr.optics.power[%]'\n)\nSELECT p.port AS Porta,CASE WHEN a.value IS NULL THEN 'Sem coleta' WHEN a.value='' THEN 'Sem descrição' ELSE a.value END AS Descrição,o.value AS Estado,s.value AS Velocidade,rx.value AS Recebido,tx.value AS Enviado,\n CASE WHEN s.value>0 THEN 100*GREATEST(rx.value,tx.value)/s.value END AS Utilização,opr.value AS `RX óptico`,opt.value AS `TX óptico`\nFROM ports p LEFT JOIN txt a ON a.key_=CONCAT('net.if.alias[ifAlias.',p.idx,']')\nLEFT JOIN v o ON o.key_=CONCAT('asr.if.oper[',p.idx,']')\nLEFT JOIN v s ON s.key_=CONCAT('asr.if.speed[',p.idx,']')\nLEFT JOIN v rx ON rx.key_=CONCAT('asr.if.in[',p.idx,']') LEFT JOIN v tx ON tx.key_=CONCAT('asr.if.out[',p.idx,']')\nLEFT JOIN optics opr ON opr.port=p.port AND opr.dir='RX' LEFT JOIN optics opt ON opt.port=p.port AND opt.dir='TX'\nWHERE p.port REGEXP '^(Te|Gi)[0-9]+(/[0-9]+)*$' ORDER BY p.port"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 56,
+        "w": 24,
+        "h": 8
+      }
+    },
+    {
+      "id": 20,
+      "title": "CPU, memória e QFP · tendência",
+      "description": "Processadora principal; não soma a leitura duplicada do chassi.",
+      "type": "timeseries",
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 1,
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": 0,
+                "color": "green"
+              }
+            ]
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "noValue": "Sem coleta",
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": 180000,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "transparent": false,
+      "datasource": {
+        "type": "mysql",
+        "uid": "${DS_MYSQL}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "${DS_MYSQL}"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT * FROM (SELECT CAST(FLOOR(h.clock/GREATEST(60,$__interval_ms/1000))*GREATEST(60,$__interval_ms/1000) AS SIGNED) AS time,AVG(h.value) AS value,CASE i.key_ WHEN 'asr.cpu.util' THEN 'CPU IOS' WHEN 'asr.memory.util' THEN 'Memória IOS' WHEN 'asr.qfp.util' THEN 'QFP' END AS metric FROM history_uint h JOIN items i ON i.itemid=h.itemid WHERE i.hostid=CAST(${HostID:sqlstring} AS UNSIGNED) AND i.status=0 AND i.key_ IN ('asr.cpu.util','asr.memory.util','asr.qfp.util') AND $__unixEpochFilter(h.clock) GROUP BY time,i.key_ UNION ALL SELECT CAST(FLOOR(h.clock/GREATEST(60,$__interval_ms/1000))*GREATEST(60,$__interval_ms/1000) AS SIGNED) AS time,AVG(h.value) AS value,CASE i.key_ WHEN 'asr.cpu.util' THEN 'CPU IOS' WHEN 'asr.memory.util' THEN 'Memória IOS' WHEN 'asr.qfp.util' THEN 'QFP' END AS metric FROM history h JOIN items i ON i.itemid=h.itemid WHERE i.hostid=CAST(${HostID:sqlstring} AS UNSIGNED) AND i.status=0 AND i.key_ IN ('asr.cpu.util','asr.memory.util','asr.qfp.util') AND $__unixEpochFilter(h.clock) GROUP BY time,i.key_) q ORDER BY time"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 64,
+        "w": 24,
+        "h": 6
+      }
+    },
+    {
+      "id": 2,
+      "title": "Serial do chassi",
+      "description": "Serial do chassi coletado via SNMP; atualização a cada hora.",
+      "type": "orchestracities-iconstat-panel",
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "icon": "barcode",
+        "iconPosition": "content",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "prefix": "",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/",
+          "values": false
+        },
+        "subtitle": "",
+        "suffix": "",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": 0,
+                "color": "green"
+              },
+              {
+                "value": 80,
+                "color": "red"
+              }
+            ]
+          },
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#B8C7D9"
+          },
+          "noValue": "Sem coleta",
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "Sem coleta",
+                  "color": "gray"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "transparent": false,
+      "datasource": {
+        "type": "mysql",
+        "uid": "${DS_MYSQL}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "${DS_MYSQL}"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT (SELECT h.value FROM history_str h JOIN items i ON i.itemid=h.itemid LEFT JOIN item_rtdata r ON r.itemid=i.itemid WHERE i.hostid=CAST(${HostID:sqlstring} AS UNSIGNED) AND i.key_='asr.system.serial' AND i.status=0 AND COALESCE(r.state,0)=0 AND h.clock>=UNIX_TIMESTAMP()-90000 ORDER BY h.clock DESC LIMIT 1) AS Serial"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 70,
+        "w": 12,
+        "h": 3
+      }
+    },
+    {
+      "id": 24,
+      "title": "Versão IOS XE",
+      "description": "Versão extraída do sysDescr coletado pelo Zabbix; amostras antigas são ocultadas.",
+      "type": "orchestracities-iconstat-panel",
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "icon": "code-branch",
+        "iconPosition": "content",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "prefix": "",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/",
+          "values": false
+        },
+        "subtitle": "",
+        "suffix": "",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": 0,
+                "color": "green"
+              },
+              {
+                "value": 80,
+                "color": "red"
+              }
+            ]
+          },
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#B8C7D9"
+          },
+          "noValue": "Sem coleta",
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "Sem coleta",
+                  "color": "gray"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "transparent": false,
+      "datasource": {
+        "type": "mysql",
+        "uid": "${DS_MYSQL}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "${DS_MYSQL}"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT NULLIF(REGEXP_SUBSTR((SELECT h.value FROM history_text h JOIN items i ON i.itemid=h.itemid LEFT JOIN item_rtdata r ON r.itemid=i.itemid WHERE i.hostid=CAST(${HostID:sqlstring} AS UNSIGNED) AND i.key_='asr.system.description' AND i.status=0 AND COALESCE(r.state,0)=0 AND h.clock>=UNIX_TIMESTAMP()-90000 ORDER BY h.clock DESC LIMIT 1),'Version [^, ]+'),'') AS `IOS XE`"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 70,
+        "w": 12,
+        "h": 3
+      }
+    },
+    {
+      "id": 33,
+      "title": "Subinterfaces · descrição, estado e banda",
+      "description": "",
+      "type": "table",
+      "options": {
+        "cellHeight": "sm",
+        "showHeader": true,
+        "sortBy": [],
+        "zebraStriping": false
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": 0,
+                "color": "green"
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "noValue": "Sem coleta",
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "footer": {
+              "reducers": []
+            },
+            "inspect": false,
+            "minWidth": 70
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Porta"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 125
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Descrição"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 300
+              },
+              {
+                "id": "custom.wrapText",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Estado"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "options": {
+                      "1": {
+                        "color": "green",
+                        "text": "UP"
+                      },
+                      "2": {
+                        "color": "red",
+                        "text": "DOWN"
+                      },
+                      "3": {
+                        "color": "yellow",
+                        "text": "Teste"
+                      },
+                      "4": {
+                        "color": "gray",
+                        "text": "Desconhecido"
+                      },
+                      "5": {
+                        "color": "yellow",
+                        "text": "Dormant"
+                      },
+                      "6": {
+                        "color": "red",
+                        "text": "Ausente"
+                      },
+                      "7": {
+                        "color": "red",
+                        "text": "Lower layer down"
+                      }
+                    },
+                    "type": "value"
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Velocidade"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bps"
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Recebido"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bps"
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Enviado"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bps"
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Utilização"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "max",
+                "value": 100
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": 0
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 75
+                    },
+                    {
+                      "color": "red",
+                      "value": 90
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "mode": "basic",
+                  "type": "gauge"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "RX óptico"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "dBm"
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "TX óptico"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "dBm"
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Temp. GBIC"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "celsius"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      },
+      "transparent": false,
+      "datasource": {
+        "type": "mysql",
+        "uid": "${DS_MYSQL}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "${DS_MYSQL}"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "WITH v AS (SELECT i.itemid,i.key_,i.name,CASE WHEN COALESCE(r.state,0)=0 THEN CASE i.value_type WHEN 3 THEN (SELECT h.value FROM history_uint h WHERE h.itemid=i.itemid AND h.clock>=UNIX_TIMESTAMP()-300 ORDER BY h.clock DESC LIMIT 1) WHEN 0 THEN (SELECT h.value FROM history h WHERE h.itemid=i.itemid AND h.clock>=UNIX_TIMESTAMP()-300 ORDER BY h.clock DESC LIMIT 1) END END AS value FROM items i LEFT JOIN item_rtdata r ON r.itemid=i.itemid WHERE i.hostid=CAST(${HostID:sqlstring} AS UNSIGNED) AND i.status=0 AND i.flags<>2 AND (i.key_ LIKE 'asr.if.%' OR i.key_ LIKE 'asr.optics.%')), txt AS (SELECT i.key_,(SELECT h.value FROM history_str h WHERE h.itemid=i.itemid AND h.clock>=UNIX_TIMESTAMP()-900 ORDER BY h.clock DESC LIMIT 1) value FROM items i LEFT JOIN item_rtdata r ON r.itemid=i.itemid WHERE i.hostid=CAST(${HostID:sqlstring} AS UNSIGNED) AND i.status=0 AND COALESCE(r.state,0)=0 AND (i.key_ LIKE 'net.if.name[%]' OR i.key_ LIKE 'net.if.alias[%]')), ports AS (\n SELECT SUBSTRING_INDEX(SUBSTRING_INDEX(key_,'.',-1),']',1) idx,value port FROM txt WHERE key_ LIKE 'net.if.name[%]'\n), optics AS (\n SELECT t.value port,d.value dir,n.value FROM v n JOIN item_tag t ON t.itemid=n.itemid AND t.tag='interface' JOIN item_tag d ON d.itemid=n.itemid AND d.tag='direction'\n JOIN v st ON st.key_=REPLACE(n.key_,'asr.optics.power','asr.optics.status') AND st.value=1\n WHERE n.key_ LIKE 'asr.optics.power[%]'\n)\nSELECT p.port AS Porta,CASE WHEN a.value IS NULL THEN 'Sem coleta' WHEN a.value='' THEN 'Sem descrição' ELSE a.value END AS Descrição,o.value AS Estado,s.value AS Velocidade,rx.value AS Recebido,tx.value AS Enviado,\n CASE WHEN s.value>0 THEN 100*GREATEST(rx.value,tx.value)/s.value END AS Utilização,opr.value AS `RX óptico`,opt.value AS `TX óptico`\nFROM ports p LEFT JOIN txt a ON a.key_=CONCAT('net.if.alias[ifAlias.',p.idx,']')\nLEFT JOIN v o ON o.key_=CONCAT('asr.if.oper[',p.idx,']')\nLEFT JOIN v s ON s.key_=CONCAT('asr.if.speed[',p.idx,']')\nLEFT JOIN v rx ON rx.key_=CONCAT('asr.if.in[',p.idx,']') LEFT JOIN v tx ON tx.key_=CONCAT('asr.if.out[',p.idx,']')\nLEFT JOIN optics opr ON opr.port=p.port AND opr.dir='RX' LEFT JOIN optics opt ON opt.port=p.port AND opt.dir='TX'\nWHERE p.port REGEXP '^(Te|Gi)[0-9]+(/[0-9]+)*[.][0-9]+$' ORDER BY p.port"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 73,
+        "w": 24,
+        "h": 7
+      }
+    },
+    {
+      "id": 34,
+      "title": "CGNAT · bindings ativos",
+      "description": "",
+      "type": "timeseries",
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 1,
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": 0,
+                "color": "green"
+              }
+            ]
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "noValue": "Sem coleta",
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": 180000,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "transparent": false,
+      "datasource": {
+        "type": "mysql",
+        "uid": "${DS_MYSQL}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "${DS_MYSQL}"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT * FROM (SELECT CAST(FLOOR(h.clock/GREATEST(60,$__interval_ms/1000))*GREATEST(60,$__interval_ms/1000) AS SIGNED) AS time,AVG(h.value) AS value,CASE i.key_ WHEN 'asr.nat.port.bindings' THEN 'Endereço/porta' WHEN 'asr.nat.address.bindings' THEN 'Endereços' END AS metric FROM history_uint h JOIN items i ON i.itemid=h.itemid WHERE i.hostid=CAST(${HostID:sqlstring} AS UNSIGNED) AND i.status=0 AND i.key_ IN ('asr.nat.port.bindings','asr.nat.address.bindings') AND $__unixEpochFilter(h.clock) GROUP BY time,i.key_ UNION ALL SELECT CAST(FLOOR(h.clock/GREATEST(60,$__interval_ms/1000))*GREATEST(60,$__interval_ms/1000) AS SIGNED) AS time,AVG(h.value) AS value,CASE i.key_ WHEN 'asr.nat.port.bindings' THEN 'Endereço/porta' WHEN 'asr.nat.address.bindings' THEN 'Endereços' END AS metric FROM history h JOIN items i ON i.itemid=h.itemid WHERE i.hostid=CAST(${HostID:sqlstring} AS UNSIGNED) AND i.status=0 AND i.key_ IN ('asr.nat.port.bindings','asr.nat.address.bindings') AND $__unixEpochFilter(h.clock) GROUP BY time,i.key_) q ORDER BY time"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 80,
+        "w": 12,
+        "h": 7
+      }
+    },
+    {
+      "id": 35,
+      "title": "CGNAT · pacotes e erros por segundo",
+      "description": "",
+      "type": "timeseries",
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "pps",
+          "decimals": 1,
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": 0,
+                "color": "green"
+              }
+            ]
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "noValue": "Sem coleta",
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": 180000,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "transparent": false,
+      "datasource": {
+        "type": "mysql",
+        "uid": "${DS_MYSQL}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "${DS_MYSQL}"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT * FROM (SELECT CAST(FLOOR(h.clock/GREATEST(60,$__interval_ms/1000))*GREATEST(60,$__interval_ms/1000) AS SIGNED) AS time,AVG(h.value) AS value,CASE i.key_ WHEN 'asr.nat.translations.rate' THEN 'Traduzidos/s' WHEN 'asr.nat.resource.errors' THEN 'Erros de recursos/s' END AS metric FROM history_uint h JOIN items i ON i.itemid=h.itemid WHERE i.hostid=CAST(${HostID:sqlstring} AS UNSIGNED) AND i.status=0 AND i.key_ IN ('asr.nat.translations.rate','asr.nat.resource.errors') AND $__unixEpochFilter(h.clock) GROUP BY time,i.key_ UNION ALL SELECT CAST(FLOOR(h.clock/GREATEST(60,$__interval_ms/1000))*GREATEST(60,$__interval_ms/1000) AS SIGNED) AS time,AVG(h.value) AS value,CASE i.key_ WHEN 'asr.nat.translations.rate' THEN 'Traduzidos/s' WHEN 'asr.nat.resource.errors' THEN 'Erros de recursos/s' END AS metric FROM history h JOIN items i ON i.itemid=h.itemid WHERE i.hostid=CAST(${HostID:sqlstring} AS UNSIGNED) AND i.status=0 AND i.key_ IN ('asr.nat.translations.rate','asr.nat.resource.errors') AND $__unixEpochFilter(h.clock) GROUP BY time,i.key_) q ORDER BY time"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 80,
+        "w": 12,
+        "h": 7
+      }
+    },
+    {
+      "id": 36,
+      "title": "Temperatura · sensores",
+      "description": "",
+      "type": "timeseries",
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "decimals": 1,
+          "min": null,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": 0,
+                "color": "green"
+              }
+            ]
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "noValue": "Sem coleta",
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": 180000,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "transparent": false,
+      "datasource": {
+        "type": "mysql",
+        "uid": "${DS_MYSQL}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "${DS_MYSQL}"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT h.clock AS time,h.value AS value,i.name AS metric FROM history h JOIN items i ON i.itemid=h.itemid WHERE i.hostid=CAST(${HostID:sqlstring} AS UNSIGNED) AND i.key_ LIKE 'asr.sensor.value[8,%]' AND $__unixEpochFilter(h.clock) ORDER BY h.clock"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 87,
+        "w": 12,
+        "h": 7
+      }
+    },
+    {
+      "id": 37,
+      "title": "Fontes e ventiladores",
+      "description": "",
+      "type": "table",
+      "options": {
+        "cellHeight": "sm",
+        "showHeader": true,
+        "sortBy": [],
+        "zebraStriping": false
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": 0,
+                "color": "green"
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "noValue": "Sem coleta",
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "footer": {
+              "reducers": []
+            },
+            "inspect": false,
+            "minWidth": 70
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Estado"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "3": {
+                        "text": "OK",
+                        "color": "green"
+                      },
+                      "2": {
+                        "text": "Falha",
+                        "color": "red"
+                      },
+                      "1": {
+                        "text": "Desconhecido",
+                        "color": "gray"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "transparent": false,
+      "datasource": {
+        "type": "mysql",
+        "uid": "${DS_MYSQL}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "${DS_MYSQL}"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT name AS Componente,value AS Estado FROM (SELECT i.itemid,i.key_,i.name,CASE WHEN COALESCE(r.state,0)=0 THEN CASE i.value_type WHEN 3 THEN (SELECT h.value FROM history_uint h WHERE h.itemid=i.itemid AND h.clock>=UNIX_TIMESTAMP()-300 ORDER BY h.clock DESC LIMIT 1) WHEN 0 THEN (SELECT h.value FROM history h WHERE h.itemid=i.itemid AND h.clock>=UNIX_TIMESTAMP()-300 ORDER BY h.clock DESC LIMIT 1) END END AS value FROM items i LEFT JOIN item_rtdata r ON r.itemid=i.itemid WHERE i.hostid=CAST(${HostID:sqlstring} AS UNSIGNED) AND i.status=0 AND i.flags<>2 AND (i.key_ LIKE 'asr.hardware.oper[%]')) v"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 87,
+        "w": 12,
+        "h": 7
+      }
+    },
+    {
+      "id": 38,
+      "title": "Perda de pacotes ICMP",
+      "description": "",
+      "type": "timeseries",
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 1,
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": 0,
+                "color": "green"
+              }
+            ]
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "noValue": "Sem coleta",
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": 180000,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "transparent": false,
+      "datasource": {
+        "type": "mysql",
+        "uid": "${DS_MYSQL}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "${DS_MYSQL}"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT * FROM (SELECT CAST(FLOOR(h.clock/GREATEST(60,$__interval_ms/1000))*GREATEST(60,$__interval_ms/1000) AS SIGNED) AS time,AVG(h.value) AS value,CASE i.key_ WHEN 'icmppingloss' THEN 'Perda' END AS metric FROM history_uint h JOIN items i ON i.itemid=h.itemid WHERE i.hostid=CAST(${HostID:sqlstring} AS UNSIGNED) AND i.status=0 AND i.key_ IN ('icmppingloss') AND $__unixEpochFilter(h.clock) GROUP BY time,i.key_ UNION ALL SELECT CAST(FLOOR(h.clock/GREATEST(60,$__interval_ms/1000))*GREATEST(60,$__interval_ms/1000) AS SIGNED) AS time,AVG(h.value) AS value,CASE i.key_ WHEN 'icmppingloss' THEN 'Perda' END AS metric FROM history h JOIN items i ON i.itemid=h.itemid WHERE i.hostid=CAST(${HostID:sqlstring} AS UNSIGNED) AND i.status=0 AND i.key_ IN ('icmppingloss') AND $__unixEpochFilter(h.clock) GROUP BY time,i.key_) q ORDER BY time"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 94,
+        "w": 12,
+        "h": 6
+      }
+    },
+    {
+      "id": 39,
+      "title": "Latência ICMP",
+      "description": "",
+      "type": "timeseries",
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "decimals": 1,
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": 0,
+                "color": "green"
+              }
+            ]
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "noValue": "Sem coleta",
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": 180000,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "transparent": false,
+      "datasource": {
+        "type": "mysql",
+        "uid": "${DS_MYSQL}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "${DS_MYSQL}"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT * FROM (SELECT CAST(FLOOR(h.clock/GREATEST(60,$__interval_ms/1000))*GREATEST(60,$__interval_ms/1000) AS SIGNED) AS time,AVG(h.value) AS value,CASE i.key_ WHEN 'icmppingsec' THEN 'Latência' END AS metric FROM history_uint h JOIN items i ON i.itemid=h.itemid WHERE i.hostid=CAST(${HostID:sqlstring} AS UNSIGNED) AND i.status=0 AND i.key_ IN ('icmppingsec') AND $__unixEpochFilter(h.clock) GROUP BY time,i.key_ UNION ALL SELECT CAST(FLOOR(h.clock/GREATEST(60,$__interval_ms/1000))*GREATEST(60,$__interval_ms/1000) AS SIGNED) AS time,AVG(h.value) AS value,CASE i.key_ WHEN 'icmppingsec' THEN 'Latência' END AS metric FROM history h JOIN items i ON i.itemid=h.itemid WHERE i.hostid=CAST(${HostID:sqlstring} AS UNSIGNED) AND i.status=0 AND i.key_ IN ('icmppingsec') AND $__unixEpochFilter(h.clock) GROUP BY time,i.key_) q ORDER BY time"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 94,
+        "w": 12,
+        "h": 6
+      }
+    },
+    {
+      "id": 40,
+      "title": "Alertas ativos · BRAS Cisco",
+      "description": "",
+      "type": "table",
+      "options": {
+        "cellHeight": "sm",
+        "showHeader": true,
+        "sortBy": [],
+        "zebraStriping": false
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": 0,
+                "color": "green"
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "noValue": "Sem coleta",
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "footer": {
+              "reducers": []
+            },
+            "inspect": false,
+            "minWidth": 70
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Desde"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "dateTimeAsIso"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Severidade"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "text": "Não classificada",
+                        "color": "gray"
+                      },
+                      "1": {
+                        "text": "Informação",
+                        "color": "blue"
+                      },
+                      "2": {
+                        "text": "Aviso",
+                        "color": "yellow"
+                      },
+                      "3": {
+                        "text": "Média",
+                        "color": "orange"
+                      },
+                      "4": {
+                        "text": "Alta",
+                        "color": "red"
+                      },
+                      "5": {
+                        "text": "Desastre",
+                        "color": "red"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "transparent": false,
+      "datasource": {
+        "type": "mysql",
+        "uid": "${DS_MYSQL}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "${DS_MYSQL}"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT DISTINCT p.name AS Alerta,p.severity AS Severidade,p.clock*1000 AS Desde FROM problem p JOIN functions f ON f.triggerid=p.objectid JOIN items i ON i.itemid=f.itemid WHERE p.source=0 AND p.object=0 AND p.r_eventid IS NULL AND i.hostid=CAST(${HostID:sqlstring} AS UNSIGNED) ORDER BY p.severity DESC,p.clock DESC"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 100,
+        "w": 24,
+        "h": 7
+      }
+    },
+    {
+      "id": 41,
+      "title": "Capacidade · PPPoE e QFP",
+      "description": "",
+      "type": "table",
+      "options": {
+        "cellHeight": "sm",
+        "showHeader": true,
+        "sortBy": [],
+        "zebraStriping": false
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": 0,
+                "color": "green"
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "noValue": "Sem coleta",
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "footer": {
+              "reducers": []
+            },
+            "inspect": false,
+            "minWidth": 70
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "DRAM total"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "DRAM usada"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "DRAM livre"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Licença QFP"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bps"
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
+          }
+        ]
+      },
+      "transparent": false,
+      "datasource": {
+        "type": "mysql",
+        "uid": "${DS_MYSQL}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "${DS_MYSQL}"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT MAX(CASE WHEN key_='asr.pppoe.limit' THEN value END) AS `Limite PPPoE`,MAX(CASE WHEN key_='asr.qfp.licensed' THEN value END) AS `Licença QFP`,MAX(CASE WHEN key_='asr.qfp.memory.total' THEN value END) AS `DRAM total`,MAX(CASE WHEN key_='asr.qfp.memory.used' THEN value END) AS `DRAM usada`,MAX(CASE WHEN key_='asr.qfp.memory.free' THEN value END) AS `DRAM livre` FROM (SELECT i.itemid,i.key_,i.name,CASE WHEN COALESCE(r.state,0)=0 THEN CASE i.value_type WHEN 3 THEN (SELECT h.value FROM history_uint h WHERE h.itemid=i.itemid AND h.clock>=UNIX_TIMESTAMP()-IF(i.key_='asr.qfp.licensed',7200,300) ORDER BY h.clock DESC LIMIT 1) WHEN 0 THEN (SELECT h.value FROM history h WHERE h.itemid=i.itemid AND h.clock>=UNIX_TIMESTAMP()-IF(i.key_='asr.qfp.licensed',7200,300) ORDER BY h.clock DESC LIMIT 1) END END AS value FROM items i LEFT JOIN item_rtdata r ON r.itemid=i.itemid WHERE i.hostid=CAST(${HostID:sqlstring} AS UNSIGNED) AND i.status=0 AND i.flags<>2 AND (i.key_ IN ('asr.pppoe.limit','asr.qfp.licensed','asr.qfp.memory.total','asr.qfp.memory.used','asr.qfp.memory.free'))) v"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 107,
+        "w": 24,
+        "h": 5
+      }
+    },
+    {
+      "id": 42,
+      "title": "Interfaces · erros e descartes por segundo",
+      "description": "",
+      "type": "table",
+      "options": {
+        "cellHeight": "sm",
+        "showHeader": true,
+        "sortBy": [],
+        "zebraStriping": false
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "pps",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": 0,
+                "color": "green"
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "noValue": "Sem coleta",
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "footer": {
+              "reducers": []
+            },
+            "inspect": false,
+            "minWidth": 70
+          }
+        },
+        "overrides": []
+      },
+      "transparent": false,
+      "datasource": {
+        "type": "mysql",
+        "uid": "${DS_MYSQL}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "${DS_MYSQL}"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT SUBSTRING_INDEX(name,':',1) AS Porta,MAX(CASE WHEN key_ LIKE 'asr.if.in.errors[%]' THEN value END) AS `Erros RX`,MAX(CASE WHEN key_ LIKE 'asr.if.out.errors[%]' THEN value END) AS `Erros TX`,MAX(CASE WHEN key_ LIKE 'asr.if.in.discards[%]' THEN value END) AS `Descartes RX`,MAX(CASE WHEN key_ LIKE 'asr.if.out.discards[%]' THEN value END) AS `Descartes TX` FROM (SELECT i.itemid,i.key_,i.name,CASE WHEN COALESCE(r.state,0)=0 THEN CASE i.value_type WHEN 3 THEN (SELECT h.value FROM history_uint h WHERE h.itemid=i.itemid AND h.clock>=UNIX_TIMESTAMP()-300 ORDER BY h.clock DESC LIMIT 1) WHEN 0 THEN (SELECT h.value FROM history h WHERE h.itemid=i.itemid AND h.clock>=UNIX_TIMESTAMP()-300 ORDER BY h.clock DESC LIMIT 1) END END AS value FROM items i LEFT JOIN item_rtdata r ON r.itemid=i.itemid WHERE i.hostid=CAST(${HostID:sqlstring} AS UNSIGNED) AND i.status=0 AND i.flags<>2 AND (i.key_ LIKE 'asr.if.%errors[%]' OR i.key_ LIKE 'asr.if.%discards[%]')) v GROUP BY Porta"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 112,
+        "w": 24,
+        "h": 7
+      }
+    },
+    {
+      "id": 43,
+      "type": "text",
+      "title": "AJ Network",
+      "transparent": true,
+      "gridPos": {
+        "x": 0,
+        "y": 119,
+        "w": 24,
+        "h": 3
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "**Criado e elaborado por AJ Network.**\n\nSe este projeto ajudou sua operação, apoie com uma doação opcional. **Pix (e-mail): adeiltonjr@gmail.com**\n\nA doação é voluntária e não é necessária para utilizar os arquivos. [Projeto no GitHub](https://github.com/adeiltonjr/template_zabbix_ASR1001-X) · [GPL v3](https://github.com/adeiltonjr/template_zabbix_ASR1001-X/blob/main/LICENSE)"
+      }
+    }
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "HostID",
+        "label": "Host Zabbix",
+        "type": "constant",
+        "query": "0",
+        "current": {
+          "text": "0",
+          "value": "0"
+        },
+        "hide": 0,
+        "skipUrlSync": true
+      },
+      {
+        "name": "Enlace",
+        "label": "Enlace",
+        "type": "query",
+        "datasource": {
+          "type": "mysql",
+          "uid": "${DS_MYSQL}"
+        },
+        "query": "SELECT CONCAT(n.value,CASE WHEN a.value IS NOT NULL AND a.value<>'' THEN CONCAT(' · ',a.value) ELSE '' END) __text,SUBSTRING_INDEX(SUBSTRING_INDEX(n.key_,'.',-1),']',1) __value FROM (SELECT i.key_,(SELECT h.value FROM history_str h WHERE h.itemid=i.itemid AND h.clock>=UNIX_TIMESTAMP()-900 ORDER BY h.clock DESC LIMIT 1) value FROM items i LEFT JOIN item_rtdata r ON r.itemid=i.itemid WHERE i.hostid=CAST(${HostID:sqlstring} AS UNSIGNED) AND i.status=0 AND COALESCE(r.state,0)=0 AND (i.key_ LIKE 'net.if.name[%]' OR i.key_ LIKE 'net.if.alias[%]')) n LEFT JOIN (SELECT i.key_,(SELECT h.value FROM history_str h WHERE h.itemid=i.itemid AND h.clock>=UNIX_TIMESTAMP()-900 ORDER BY h.clock DESC LIMIT 1) value FROM items i LEFT JOIN item_rtdata r ON r.itemid=i.itemid WHERE i.hostid=CAST(${HostID:sqlstring} AS UNSIGNED) AND i.status=0 AND COALESCE(r.state,0)=0 AND (i.key_ LIKE 'net.if.name[%]' OR i.key_ LIKE 'net.if.alias[%]')) a ON a.key_=REPLACE(n.key_,'net.if.name[ifName.','net.if.alias[ifAlias.') WHERE n.key_ LIKE 'net.if.name[%]' AND n.value REGEXP '^(Te|Gi)' ORDER BY n.value",
+        "definition": "SELECT CONCAT(n.value,CASE WHEN a.value IS NOT NULL AND a.value<>'' THEN CONCAT(' · ',a.value) ELSE '' END) __text,SUBSTRING_INDEX(SUBSTRING_INDEX(n.key_,'.',-1),']',1) __value FROM (SELECT i.key_,(SELECT h.value FROM history_str h WHERE h.itemid=i.itemid AND h.clock>=UNIX_TIMESTAMP()-900 ORDER BY h.clock DESC LIMIT 1) value FROM items i LEFT JOIN item_rtdata r ON r.itemid=i.itemid WHERE i.hostid=CAST(${HostID:sqlstring} AS UNSIGNED) AND i.status=0 AND COALESCE(r.state,0)=0 AND (i.key_ LIKE 'net.if.name[%]' OR i.key_ LIKE 'net.if.alias[%]')) n LEFT JOIN (SELECT i.key_,(SELECT h.value FROM history_str h WHERE h.itemid=i.itemid AND h.clock>=UNIX_TIMESTAMP()-900 ORDER BY h.clock DESC LIMIT 1) value FROM items i LEFT JOIN item_rtdata r ON r.itemid=i.itemid WHERE i.hostid=CAST(${HostID:sqlstring} AS UNSIGNED) AND i.status=0 AND COALESCE(r.state,0)=0 AND (i.key_ LIKE 'net.if.name[%]' OR i.key_ LIKE 'net.if.alias[%]')) a ON a.key_=REPLACE(n.key_,'net.if.name[ifName.','net.if.alias[ifAlias.') WHERE n.key_ LIKE 'net.if.name[%]' AND n.value REGEXP '^(Te|Gi)' ORDER BY n.value",
+        "refresh": 1,
+        "multi": false,
+        "includeAll": false,
+        "current": {},
+        "options": []
+      }
+    ]
+  },
+  "links": [],
+  "__inputs": [
+    {
+      "name": "DS_MYSQL",
+      "label": "Banco Zabbix (MySQL/MariaDB)",
+      "description": "Datasource MySQL com acesso somente leitura ao banco Zabbix",
+      "type": "datasource",
+      "pluginId": "mysql",
+      "pluginName": "MySQL"
+    }
+  ],
+  "__requires": [
+    {
+      "type": "grafana",
+      "id": "grafana",
+      "name": "Grafana",
+      "version": "13.3.2"
+    },
+    {
+      "type": "datasource",
+      "id": "mysql",
+      "name": "MySQL",
+      "version": "1.0.0"
+    },
+    {
+      "type": "panel",
+      "id": "orchestracities-iconstat-panel",
+      "name": "Icon Stat",
+      "version": "1.2.3"
+    }
+  ],
+  "description": "Criado e elaborado por AJ Network. Copyright 2026 AJ Network. GPL-3.0-only. Consulte README e NOTICE.md."
+}
